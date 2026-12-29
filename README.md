@@ -4,7 +4,7 @@ A one-page birthday surprise. She makes a cake over three nights, and it comes a
 
 | Opens (12:00 AM, her phone's time) | What happens |
 | --- | --- |
-| Before 31 December | A wrapped box and a countdown to the first night |
+| Before 31 December | A countdown, a box with Crumb living in it, and four hidden secrets that earn a voucher |
 | 31 December | She mixes and bakes the cake |
 | 1 January | She picks the icing and throws sprinkles on it |
 | 2 January | She hides a wish inside; the last 10 seconds before midnight fill the screen |
