@@ -544,8 +544,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) blowS
 
 /* ---------- start, and preview links for you ----------
    Add one of these to the end of the link: #peek-before #peek-1 #peek-2 #peek-3 #peek-midnight #peek-birthday
+   #reset clears everything done so far on this device. Never send her that one.
    A preview never touches what is saved, and shows a yellow Preview label. */
 function start() {
+  const wipe = location.hash === '#reset';   // clears progress on this device, then drops itself from the address
+  if (wipe) { try { localStorage.removeItem(KEY); } catch {} try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
   const k = (location.hash.match(/^#peek-(before|1|2|3|midnight|birthday)$/) || [])[1];
   const H = 36e5, at = {before: +OPEN[0] - 9 * H, 1: +OPEN[0] + 9 * H, 2: +OPEN[1] + 9 * H, 3: +OPEN[2] + 9 * H, midnight: +OPEN[3] - 15e3, birthday: +OPEN[3] + 1e3}[k];
   peeking = !!k; shift = k ? at - Date.now() : 0; $('peek').hidden = !k;
@@ -557,6 +560,7 @@ function start() {
     if (n > 2) { S.sealed = true; S.draft = 'This is where her own wish will appear.'; }
   }
   phase = phaseNow(); render(); tick();
+  if (wipe) say('All reset. Everything starts from the beginning.');
 }
 addEventListener('hashchange', start);
 start(); setInterval(tick, 250);
