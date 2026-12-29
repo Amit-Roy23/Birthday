@@ -20,3 +20,7 @@ Open `index.html` and edit the `CONFIG` block at the top: names, notes, letter, 
 
 Add one of these to the end of the page address: `#peek-before`, `#peek-1`, `#peek-2`, `#peek-3`, `#peek-midnight`, `#peek-birthday`.
 Send her the address **without** a `#peek` ending.
+
+## Reset
+
+Open the page with `#reset` at the end to clear the progress saved in that browser. It only affects that device. Never send her that link.
