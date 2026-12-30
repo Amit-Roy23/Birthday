@@ -42,6 +42,16 @@ const CONFIG = {
   },
   voucher: 'By royal decree, Minnu Rani is owed one very long hug, to be claimed on her birthday. No expiry, no limit on length.',
 
+  // Words beside the three-day candle: [shown once this many hours or fewer are left, text]
+  countdown: [
+    [72, 'This candle burns for exactly three days. When it goes out, yours get lit.'],
+    [48, 'One third has melted. Two midnights to go, Minnu.'],
+    [24, 'The last stretch. The next midnight is yours.'],
+    [6,  'Only a few hours now. Do not fall asleep on me.'],
+    [1,  'Less than an hour. Crumb is polishing the crown.'],
+    [0.1, 'Hold my hand. Here it comes.'],
+  ],
+
   // Night 1: what goes in the bowl. [what it is, the line she sees when she taps it]
   ingredients: [
     ['Your laugh',        'Three full cups. The recipe said one. I ignored the recipe.'],
@@ -96,6 +106,22 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);min-hei
 #clock div{display:grid}
 .num{font-size:clamp(32px,4vw,46px);font-variant-numeric:tabular-nums}
 #clock span:last-child{font-size:14px}
+#time{display:grid;gap:8px}
+#time.candle{grid-template-columns:120px minmax(0,1fr);gap:8px 24px;align-items:end}
+#time.candle #clocklabel{grid-column:1/-1}
+.candle:not(.day,.hour) #clock{display:grid;grid-template-columns:repeat(2,max-content);gap:8px 26px}
+#burn{width:120px;display:block;overflow:visible}
+#burn text{font:600 13px 'DM Sans',system-ui,sans-serif;fill:var(--ink)}
+#burn .past{opacity:.4}
+#face{display:grid;gap:10px}
+.day #clock div:nth-child(1),.hour #clock div:nth-child(-n+2){display:none}
+.day .num{font-size:clamp(36px,4.6vw,56px)}
+.hour .num{font-size:clamp(58px,7vw,92px)}
+.hour #clock div:last-child .num{animation:beat 1s infinite}
+#other{background:none;padding:6px 0;min-height:44px;text-align:left;font-variant-numeric:tabular-nums;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:5px}
+#wax{animation:wax 1s ease-in infinite}
+@keyframes beat{0%{transform:scale(1.12)}40%{transform:none}}
+@keyframes wax{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translateY(var(--fall,60px));opacity:1}}
 .main{background:var(--ink);color:#fff}
 .main:disabled{opacity:.45}
 .plain{background:none;padding-inline:0;text-decoration:underline;text-underline-offset:4px}
@@ -190,9 +216,13 @@ figure img{width:100%;aspect-ratio:1;object-fit:cover;display:block;margin-botto
   </section>
   <section id="panel">
     <h1 id="title">A cake for you</h1>
-    <div>
+    <div id="time">
       <p id="clocklabel"></p>
-      <div id="clock" role="timer"></div>
+      <svg id="burn" viewBox="0 0 120 190" role="img" aria-label="A candle that burns down until your birthday" hidden></svg>
+      <div id="face">
+        <div id="clock" role="timer"></div>
+        <button id="other" title="Count it another way" hidden></button>
+      </div>
     </div>
     <div id="step" aria-live="polite"></div>
   </section>
@@ -424,9 +454,38 @@ function tick() {
     $('final').textContent = s;
     $('clocklabel').textContent = phase < 0 ? 'Opens in' : 'Your birthday is in';
     $('clock').innerHTML = txt.map(([n, l]) => `<div><span class="num">${String(n).padStart(2, '0')}</span><span>${n === 1 ? l.slice(0, -1) : l}</span></div>`).join('');
+    melt(s);
     if ($('next') && phase < 3) $('next').textContent = phase === 2 ? `The candles can be lit in ${left(OPEN[3])}.` : `The next step opens in ${left(OPEN[phase + 1])}.`;
   }
 }
+
+/* ---------- the three-day candle ----------
+   Its height is the real share of time left between the first night and the birthday. */
+const TALL = 120, FOOT = 168;
+const WAYS = [
+  s => ['', Math.ceil(s / 86400), 'sleep'],
+  s => ['about ', Math.ceil(s * 1.2), 'heartbeat'],            // 72 a minute
+  s => ['', Math.ceil(s / 20), 'long hug', ', back to back'],  // 20 seconds each
+  s => ['about ', Math.ceil(s / 4), 'blink'],                  // 15 a minute
+];
+let way = 0;
+$('burn').innerHTML = `<ellipse cx="38" cy="172" rx="34" ry="8" fill="#e59aa8"/><ellipse cx="38" cy="167" rx="28" ry="6" fill="#fff"/>
+  <g id="stick"><rect id="body" x="25" width="26" rx="4" fill="#b21f48"/><rect id="shade" x="43" width="8" rx="4" fill="#8a1236"/></g>
+  <g id="tip"><ellipse cx="38" cy="1" rx="13" ry="4" fill="#d43a63"/><path d="M38 1v-9" stroke="#33040f" stroke-width="2.5"/><g class="flame"><path d="M38-40q14 20 9 29-9 10-18 0-5-9 9-29z" fill="#ff9d1f"/><path d="M38-26q7 10 5 15-5 5-10 0-2-5 5-15z" fill="#fff6cf"/></g><circle id="wax" cx="25" cy="4" r="3.5" fill="#d43a63"/></g>
+  ${[1, 2, 3].map(i => `<g data-mark="${i}">${i < 3 ? `<path d="M57 ${FOOT - TALL * (3 - i) / 3}h12" stroke="#4a0a1c" stroke-width="2"/>` : ''}<text x="76" y="${FOOT + 4.5 - TALL * (3 - i) / 3}">${OPEN[i].toLocaleDateString('en-GB', {day: 'numeric', month: 'short'})}</text></g>`).join('')}`;
+function melt(s) {
+  const on = phase >= 0 && phase < 3, t = $('time'), f = Math.min(1, s / ((OPEN[3] - OPEN[0]) / 1000)), h = Math.max(3, TALL * f), y = FOOT - h;
+  t.hidden = phase === 3; $('burn').toggleAttribute('hidden', !on); $('other').hidden = !on;
+  t.className = !on ? '' : 'candle' + (s <= 3600 ? ' hour' : s <= 86400 ? ' day' : '');
+  if (!on) return;
+  for (const id of ['body', 'shade']) { $(id).setAttribute('y', y); $(id).setAttribute('height', h); }
+  $('tip').setAttribute('transform', `translate(0 ${y})`); $('wax').style.setProperty('--fall', h - 6 + 'px');
+  document.querySelectorAll('[data-mark]').forEach(g => g.setAttribute('class', phase >= +g.dataset.mark ? 'past' : ''));
+  const left = s / 3600, line = CONFIG.countdown.filter(([n]) => left <= n).at(-1);
+  $('clocklabel').textContent = line ? line[1] : 'Your birthday is in';
+  other(s);
+}
+function other(s) { if (s <= 3600 && way === 0) way = 1; const [a, n, w, z = ''] = WAYS[way](s); $('other').textContent = `or ${a}${n.toLocaleString('en-IN')} ${w}${n === 1 ? '' : 's'}${z}`; }
 
 /* ---------- music box ---------- */
 let ac, bus, loud = true;
@@ -539,6 +598,7 @@ const act = {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'sound') { loud = !loud; if (bus) bus.gain.value = loud ? 1 : 0; b.textContent = loud ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', loud); }
+  else if (b.id === 'other') { way = (way + 1) % WAYS.length; other(Math.max(0, Math.ceil((OPEN[3] - now()) / 1000))); }
   else if (b.id === 'blow') { if (!viaHold && lit) blownOut(); viaHold = false; }  // assistive tech sends a bare click
   else if (b.dataset.mix) { const i = +b.dataset.mix; if (!S.mixed.includes(i)) { S.mixed.push(i); save(); render('mix'); } }
   else if (b.dataset.ice) { S.icing = b.dataset.ice; save(); render(); }
@@ -559,18 +619,18 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('#blow')) e
 document.addEventListener('visibilitychange', () => { if (document.hidden) blowStop(); else tick(); });
 
 /* ---------- start, and preview links for you ----------
-   Add one of these to the end of the link: #peek-before #peek-1 #peek-2 #peek-3 #peek-midnight #peek-birthday
+   Add one of these to the end of the link: #peek-before #peek-1 #peek-2 #peek-3 #peek-hour #peek-midnight #peek-birthday
    #reset clears everything done so far on this device. Never send her that one.
    A preview never touches what is saved, and shows a yellow Preview label. */
 function start() {
   const wipe = location.hash === '#reset';   // clears progress on this device, then drops itself from the address
   if (wipe) { try { localStorage.removeItem(KEY); } catch {} try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
-  const k = (location.hash.match(/^#peek-(before|1|2|3|midnight|birthday)$/) || [])[1];
-  const H = 36e5, at = {before: +OPEN[0] - 9 * H, 1: +OPEN[0] + 9 * H, 2: +OPEN[1] + 9 * H, 3: +OPEN[2] + 9 * H, midnight: +OPEN[3] - 15e3, birthday: +OPEN[3] + 1e3}[k];
+  const k = (location.hash.match(/^#peek-(before|1|2|3|hour|midnight|birthday)$/) || [])[1];
+  const H = 36e5, at = {before: +OPEN[0] - 9 * H, 1: +OPEN[0] + 9 * H, 2: +OPEN[1] + 9 * H, 3: +OPEN[2] + 9 * H, hour: +OPEN[3] - 59 * 6e4, midnight: +OPEN[3] - 15e3, birthday: +OPEN[3] + 1e3}[k];
   peeking = !!k; shift = k ? at - Date.now() : 0; $('peek').hidden = !k;
   S = load(); lit = false; held = 0; view = null; last = ''; knocks = 0; lamps.clear(); hush();
   if (k) {
-    const n = {before: 0, 1: 0, 2: 1, 3: 2, midnight: 3, birthday: 3}[k]; S = fresh();
+    const n = {before: 0, 1: 0, 2: 1, 3: 2, hour: 3, midnight: 3, birthday: 3}[k]; S = fresh();
     if (n > 0) { S.baked = true; S.mixed = CONFIG.ingredients.map((_, i) => i); }
     if (n > 1) { S.iced = true; S.icing = 'Strawberry'; S.sprinkles = STOCK.slice(); }
     if (n > 2) { S.sealed = true; S.draft = 'This is where her own wish will appear.'; }
