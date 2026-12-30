@@ -14,26 +14,33 @@
    ============================================================ */
 const CONFIG = {
   birthday: '2027-01-03',   // year-month-day. Unlocks at 12:00 AM on this date, on her phone's clock
-  herName: '',              // e.g. 'Riya'. Empty = "my love"
+  herName: 'Minnu Rani',    // the first word goes on the candles, one letter each. Empty = "my love"
   yourName: '',             // signs the letter. Empty = "Yours, always"
-  candles: 5,               // 1 to 9
+  candles: 5,               // only used when the first name is empty or longer than 7 letters
 
   // Before the first night: Crumb lives in the box, and four secrets are hidden in the picture.
   crumb: [
-    'Oh! Hello. I am Crumb. I guard this box. I am very serious about it.',
-    'You again. No, I cannot tell you what is inside. I was told you would be persuasive.',
-    'Fine, one secret. It is for you, and somebody has been smiling about it all week.',
-    'That is all I know. Please stop being so charming, it is making my job difficult.',
-    'Knock as much as you like. I do enjoy the company.',
+    'Oh! Hello. I am Crumb. I guard this box until Minnu Rani arrives.',
+    'Wait. You are Minnu Rani? Rani, as in the queen? Nobody told me to dress up!',
+    'Your Majesty. Please pretend you did not see my hair. The box is for you, all of it.',
+    'I cannot open it early, even by royal order. I did ask. Twice.',
+    'Knock as much as you like, my queen. I do enjoy the company.',
+  ],
+  // What Crumb says when she taps them beside the cake: night 1, 2, 3, then the birthday
+  crumbLater: [
+    'I am the royal taste tester. The batter is excellent. I checked four times.',
+    'More sprinkles, Your Majesty. There is no such thing as too many.',
+    'I did not read your wish. I only guarded it. Very bravely.',
+    'Long live Minnu Rani! I kept this crown polished for you.',
   ],
   // [clue, what it says once she finds it]
   secrets: {
-    crumb: ['Knock on the box. Then be a little persistent.', 'Crumb admits it: the box is all for you.'],
+    crumb: ['Knock on the box. Then be a little persistent.', 'Crumb bows. The box is all for Minnu Rani.'],
     bulbs: ['The lights are off. Four bulbs, four notes.', 'You light up every room. Now this one too.'],
     star:  ['Something quick keeps crossing the sky. Catch it.', 'You caught a star. I caught you. I got the better deal.'],
     house: ['Someone out there is thinking of you. Try the windows.', 'Found me. My light is always on for you.'],
   },
-  voucher: 'Good for one very long hug, to be claimed on your birthday. No expiry, no limit on length.',
+  voucher: 'By royal decree, Minnu Rani is owed one very long hug, to be claimed on her birthday. No expiry, no limit on length.',
 
   // Night 1: what goes in the bowl. [what it is, the line she sees when she taps it]
   ingredients: [
@@ -47,12 +54,13 @@ const CONFIG = {
   // The note she gets after finishing each night
   notes: [
     'It is the last night of the year, and I wanted to spend it starting something for you. Whatever this year was, you were the best part of it. The cake is in the oven now. Come back after midnight tomorrow, it will need icing.',
-    'Happy New Year. The first thing I am looking forward to in it is you, two days from now. The cake looks exactly how I hoped, because you did it. One more night to go.',
+    'Happy New Year, Minnu. The first thing I am looking forward to in it is you, two days from now. The cake looks exactly how I hoped, because you did it, and now it has your name on it. One more night to go.',
     'Your wish is inside the cake now, and nobody else can read it, not even me. All that is left is midnight. Stay up for it if you can.',
   ],
 
   // The birthday letter, one string per paragraph
   letter: [
+    'Your name already says it. Rani. The queen. I did not choose that word for you, but I have never found a better one.',
     'You made this cake, you know. You mixed it, you iced it, you hid a wish in it. All I did was wait for midnight, and I was happy to, because waiting for you has never felt like waiting.',
     'I hope this year is kind to you. I hope it gives you the big things you are working for, and plenty of small ones you did not see coming. I hope you laugh so hard you have to sit down.',
     'And on the days that are not like that, I hope you remember there is someone who thinks the world got better on the day you were born. That is me. I am the someone.',
@@ -203,7 +211,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const her = CONFIG.herName.trim() || 'my love';
-const N = Math.max(1, Math.min(9, CONFIG.candles | 0));
+const first = CONFIG.herName.trim().split(/\s+/)[0], letters = [...first.toUpperCase()];
+const named = letters.length > 0 && letters.length < 8;          // one candle per letter of her name
+const N = named ? letters.length : Math.max(1, Math.min(9, CONFIG.candles | 0));
 
 /* ---------- time ----------
    phase -1: before the first night   0,1,2: the three nights   3: birthday, and every day after.
@@ -239,6 +249,10 @@ const tier = (x, y, w, h, c, d) => `<path d="M${x} ${y}v${h}a${w/2} 20 0 0 0 ${w
 const drips = (x, y, w, c) => { const n = Math.round(w / 34), s = w / n; let p = `M${x} ${y}`; for (let i = 0; i < n; i++) { const k = 20 + (i * 37) % 26 + Math.sin(Math.PI * (i + .5) / n) * 16; p += `v${k}a${s/2} ${s/2} 0 0 0 ${s} 0v-${k}`; } return `<path d="${p}z" fill="${c}"/><ellipse cx="${x+w/2}" cy="${y}" rx="${w/2}" ry="20" fill="${c}"/>`; };
 const sprinkle = ([x, y], i) => `<rect x="${x-9}" y="${y-3}" width="18" height="6" rx="3" fill="${DOTS[i % 5]}" transform="rotate(${(i * 67) % 180} ${x} ${y})"/>`;
 
+const eye = x => `<g class="eye"><circle cx="${x}" cy="374" r="17" fill="#fff"/><g class="pupil"><circle cx="${x}" cy="375" r="9" fill="#3a0615"/><circle cx="${x + 3}" cy="371" r="3" fill="#fff"/></g></g>`;
+const CROWN = '<path d="M264 350l-9-42 25 18 20-30 20 30 25-18-9 42q-36-12-72 0z" fill="#ffd65c"/><path d="M322 344l23-36-9 42q-6-3-14-6z" fill="#e5b53c"/><circle cx="300" cy="332" r="5" fill="#e2264d"/><circle cx="278" cy="336" r="4" fill="#3f8fd0"/><circle cx="322" cy="336" r="4" fill="#3f8fd0"/>';
+const crumbArt = crown => `<path d="M232 470v-72q0-22 12-36-14-26 2-30 14-2 24 14 30-14 60 0 10-16 24-14 16 4 2 30 12 14 12 36v72z" fill="#f59fb0"/><path d="M340 346q8 10 5 26 12 40 0 98h23v-72q0-22-12-36z" fill="#e2809a"/>
+        ${eye(276)}${eye(324)}<circle cx="252" cy="392" r="8" fill="#e2809a"/><circle cx="348" cy="392" r="8" fill="#e2809a"/><path d="M290 391q10 10 20 0" fill="none" stroke="#3a0615" stroke-width="4" stroke-linecap="round"/>${crown ? CROWN : ''}`;
 function draw(anim = '') {
   const wait = phase < 0, got = k => S.found.includes(k);
   const tap = (k, n, label) => wait ? `data-s="${k}" data-n="${n}" role="button" tabindex="0" aria-label="${label}"` : '';
@@ -259,7 +273,8 @@ function draw(anim = '') {
       ${tier(200, 290, 200, 96, icing ? '#fff3df' : a, icing ? '#f2dcbc' : b)}
       ${icing ? '' : '<path d="M200 334a100 20 0 0 0 200 0v10a100 20 0 0 1-200 0z" fill="#fff0d2"/>'}
       ${icing ? drips(200, 290, 200, a) : ''}
-      ${dots.map(sprinkle).join('')}</g>`;
+      ${dots.map(sprinkle).join('')}
+      ${CONFIG.herName.trim() && (S.iced || party) ? `<path id="arc" d="M152 482a148 22 0 0 0 296 0" fill="none"/><text class="${anim === 'name' ? 'rise' : ''}" text-anchor="middle" font-family="Caprasimo,Georgia,serif" font-size="${Math.min(32, 400 / CONFIG.herName.trim().length)}" fill="#b21f48" stroke="#fff3df" stroke-width="5" paint-order="stroke"><textPath href="#arc" startOffset="50%">${esc(CONFIG.herName.trim())}</textPath></text>` : ''}</g>`;
   } else if (phase >= 0) {
     const n = S.mixed.length, last = S.mixed[n - 1], c = ['#ffd65c', '#fff', '#e2264d', '#f59fb0', '#ff7a3d'];
     cake = `<ellipse cx="300" cy="580" rx="150" ry="18" fill="#c96a80"/>
@@ -272,12 +287,10 @@ function draw(anim = '') {
       <path d="M372 440q60-8 98-28-6 116-104 160-20 5-42 7 58-60 48-139z" fill="#e3cfd3"/>
       <path d="M142 480q152 52 316 0l-8 26q-150 46-300 0z" fill="#97163a"/>`;
   } else {
-    const eye = x => `<g class="eye"><circle cx="${x}" cy="374" r="17" fill="#fff"/><g class="pupil"><circle cx="${x}" cy="375" r="9" fill="#3a0615"/><circle cx="${x + 3}" cy="371" r="3" fill="#fff"/></g></g>`;
     cake = `<ellipse cx="300" cy="580" rx="150" ry="16" fill="#c96a80"/>
       <g id="gift" data-s="crumb" role="button" tabindex="0" aria-label="Knock on the box"><g id="hopper">
       <ellipse cx="300" cy="402" rx="130" ry="20" fill="#6d3f0c"/>
-      <g id="crumb"><path d="M232 470v-72q0-22 12-36-14-26 2-30 14-2 24 14 30-14 60 0 10-16 24-14 16 4 2 30 12 14 12 36v72z" fill="#f59fb0"/><path d="M340 346q8 10 5 26 12 40 0 98h23v-72q0-22-12-36z" fill="#e2809a"/>
-        ${eye(276)}${eye(324)}<circle cx="252" cy="392" r="8" fill="#e2809a"/><circle cx="348" cy="392" r="8" fill="#e2809a"/><path d="M290 391q10 10 20 0" fill="none" stroke="#3a0615" stroke-width="4" stroke-linecap="round"/></g>
+      <g id="crumb">${crumbArt(got('crumb'))}</g>
       <path d="M170 402q130 34 260 0v158q-130 34-260 0z" fill="#ffd65c"/><path d="M372 414q32-4 58-12v158q-26 7-58 11z" fill="#e5b53c"/><path d="M282 418h36v167h-36z" fill="#97163a"/>
       <g id="lid"><path d="M156 372h288v46q-144 30-288 0z" fill="#ffe08a"/><path d="M372 372h72v46q-34 7-72 11z" fill="#f2c654"/><path d="M282 372h36v68h-36z" fill="#b21f48"/>
       <path d="M300 372q-92 4-88-44 6-42 88 44 82-86 88-44 4 48-88 44z" fill="#b21f48"/><path d="M300 372q-60-4-62-34 14-10 62 34zM300 372q60-4 62-34-14-10-62 34z" fill="#8a1236"/><circle cx="300" cy="366" r="15" fill="#d43a63"/></g></g></g>`;
@@ -285,7 +298,7 @@ function draw(anim = '') {
   const wick = i => N === 1 ? 300 : 225 + 150 * i / (N - 1);
   const sticks = candles && baked ? Array.from({length: N}, (_, i) => {
     const x = wick(i), y = 288 + (i % 2 ? 6 : -4), out = !glow || held * (N + .6) > i + 1;
-    return `<g><g class="${anim === 'seal' ? 'rise' : ''}"><rect x="${x-6}" y="${y-72}" width="12" height="74" rx="2" fill="${['#ffd65c','#fff','#ff9db2'][i%3]}"/><path d="M${x-6} ${y-50}l12-9v10l-12 9zM${x-6} ${y-24}l12-9v10l-12 9z" fill="#e2264d"/><path d="M${x} ${y-72}v-9" stroke="#33040f" stroke-width="2.5"/></g>
+    return `<g><g class="${anim === 'seal' ? 'rise' : ''}"><rect x="${x-6}" y="${y-72}" width="12" height="74" rx="2" fill="${['#ffd65c','#fff','#ff9db2'][i%3]}"/><path d="M${x-6} ${y-50}l12-9v10l-12 9zM${x-6} ${y-24}l12-9v10l-12 9z" fill="#e2264d"/><path d="M${x} ${y-72}v-9" stroke="#33040f" stroke-width="2.5"/>${named ? `<circle cx="${x}" cy="${y-34}" r="15" fill="#fff"/><text x="${x}" y="${y-27}" text-anchor="middle" font-family="Caprasimo,Georgia,serif" font-size="20" fill="#97163a">${esc(letters[i])}</text>` : ''}</g>
       <g class="lean" data-c="${i}" style="${out ? 'display:none' : ''}"><g class="flame" style="animation-delay:-${i*.27}s"><path d="M${x} ${y-120}q17 24 11 35-11 12-22 0-6-11 11-35z" fill="#ffb02e"/><path d="M${x} ${y-104}q9 13 6 19-6 6-12 0-3-6 6-19z" fill="#fff6cf"/></g></g></g>`;
   }).join('') : '';
 
@@ -305,6 +318,7 @@ function draw(anim = '') {
       ${wait ? `<g ${calm ? 'transform="translate(200 120)"' : 'class="shoot"'} ${tap('star', 0, 'Catch the shooting star')} ${got('star') ? 'style="display:none"' : ''}><circle cx="150" cy="60" r="36" fill="transparent"/><path d="M146 57l-74-27 70 38z" fill="#fff6cf" opacity=".55"/><path d="M150 46l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z" fill="#ffd65c"/></g>` : ''}
       ${wait && got('star') ? '<path d="M205 118l7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#ffd65c"/>' : ''}
       ${wait ? [[162,282],[242,290],[316,276],[406,290]].map(([x, y], i) => `<g ${tap('house', i, 'Knock on house ' + (i + 1))}><rect x="${x-28}" y="${y-34}" width="56" height="70" fill="transparent"/>${i === HOME && got('house') ? `<rect x="${x-9}" y="${y-9}" width="18" height="22" fill="#ffe9a8"/><path class="puff" d="M${x+20} ${y-44}q-16-11-9-19 6-5 9 3 3-8 9-3 7 8-9 19z" fill="#ff7f9c"/><path d="M${x} ${y+8}q-12-8-7-14 5-4 7 2 2-6 7-2 5 6-7 14z" fill="#e2264d"/>` : ''}</g>`).join('') : ''}
+      ${party && S.blown ? `<g transform="translate(228 122)"><path d="M-32 30L-42-22-16 0 0-36 16 0 42-22 32 30z" fill="none" stroke="#ffe9a8" stroke-width="1.5"/>${[[-32,30],[-42,-22],[-16,0],[0,-36],[16,0],[42,-22],[32,30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#ffd65c"/>`).join('')}</g>` : ''}
     </g><path pointer-events="none" d="M294 20h12v290h-12zM140 176h320v11H140z" fill="#ffe9e4"/><path d="M96 322h408v20H96z" fill="#fff5f2"/><path d="M96 342h408v8H96z" fill="#6d0d29"/>
     <path d="M-700 -40Q-330 130 0 26T600 26 1300 -40" fill="none" stroke="#4a0a1c" stroke-width="4"/>
     ${[[40,20],[212,32],[388,50],[552,38]].map(([x, y], i) => `<g ${tap('bulbs', i, 'Light bulb ' + (i + 1))}>${on(i) ? `<circle cx="${x}" cy="${y+24}" r="44" fill="url(#halo)"/>` : ''}<rect x="${x-6}" y="${y-6}" width="12" height="14" fill="#4a0a1c"/><path d="M${x-7} ${y+8}q-14 14-6 26 13 14 26 0 8-12-6-26z" fill="${on(i) ? '#ffd65c' : '#7a3044'}"/>${wait ? `<circle cx="${x}" cy="${y+16}" r="32" fill="transparent"/>` : ''}</g>`).join('')}
@@ -312,7 +326,8 @@ function draw(anim = '') {
     ${Array.from({length: 40}, (_, i) => `<circle cx="${-1500 + i * 92}" cy="${i % 2 ? 622 : 556}" r="7" fill="#fff" opacity=".6"/>`).join('')}
     <rect class="fade" pointer-events="none" x="-2000" y="-1500" width="4600" height="3200" fill="#26030e" opacity="${dark ? .66 : 0}"/>
     <circle id="light" pointer-events="none" class="fade" cx="300" cy="200" r="430" fill="url(#halo)" opacity="${glow ? 1 - held : 0}"/>
-    <g>${cake}${sticks}</g>`;
+    <g>${cake}${sticks}</g>
+    ${wait ? '' : `<ellipse cx="538" cy="603" rx="50" ry="9" fill="#c96a80"/><g transform="translate(352 312) scale(.62)"><g id="hopper" data-s="pal" role="button" tabindex="0" aria-label="Say hello to Crumb">${crumbArt(party)}</g></g>`}`;
 }
 
 /* Cheap update while she is holding, so the picture is not rebuilt every frame. */
@@ -358,7 +373,7 @@ function panel() {
       <small>It stays on this device only. Nobody else can read it.</small>
       <button class="main" id="seal" data-do="seal" ${S.draft.trim() ? '' : 'disabled'}>Seal it in the cake</button>`;
   } else if (phase === 3) {
-    h = S.blown ? `<h2>Your wish is on its way</h2><p>There is a letter for you, just below.</p><div class="row"><button class="main" data-do="read">Read the letter</button><button class="plain" data-do="again">Light the candles again</button></div>`
+    h = S.blown ? `<h2>Your wish is on its way</h2><p>Look out of the window, the stars made you a crown. And there is a letter for you, just below.</p><div class="row"><button class="main" data-do="read">Read the letter</button><button class="plain" data-do="again">Light the candles again</button></div>`
       : lit ? `<h2>Make a wish</h2><p id="hint">Press and hold to blow. Do not let go until every candle is out.</p><button class="main" id="blow"><i></i><b>Hold to blow</b></button>`
       : `<h2>It is finally midnight</h2><p>The cake is ready and the lights are off. Turn your sound on first.</p><button class="main" data-do="light">Light the candles</button>`;
     if (!S.blown && !lit && now() - OPEN[3] > 36e5) h = h.replace('It is finally midnight', 'Today is all yours');
@@ -380,7 +395,7 @@ function list() {
 function letter() {
   const show = phase === 3 && S.blown; $('letter').hidden = !show;
   if (!show) return;
-  $('letter').innerHTML = `<div><h2>${CONFIG.herName.trim() ? 'Dear ' + esc(her) : 'My love'},</h2>${CONFIG.letter.map(p => `<p>${esc(p)}</p>`).join('')}<p><strong>${esc(CONFIG.yourName.trim() || 'Yours, always')}</strong></p>
+  $('letter').innerHTML = `<div><h2>${CONFIG.herName.trim() ? 'Dear ' + esc(first) : 'My love'},</h2>${CONFIG.letter.map(p => `<p>${esc(p)}</p>`).join('')}<p><strong>${esc(CONFIG.yourName.trim() || 'Yours, always')}</strong></p>
     ${S.sealed && S.draft ? `<div id="wishback"><p>The wish you hid in the cake</p><p>${esc(S.draft)}</p></div>` : ''}</div>
     ${S.found.length === Object.keys(CONFIG.secrets).length ? `<div><div class="ticket"><strong>Your voucher</strong>${esc(CONFIG.voucher)}</div></div>` : ''}
     ${CONFIG.photos.length ? `<div id="photos">${CONFIG.photos.map(([f, c]) => `<figure><img src="${esc(f)}" alt="${esc(c)}">${esc(c)}</figure>`).join('')}</div>` : ''}`;
@@ -482,11 +497,12 @@ function find(k) {
 }
 function poke(el) {
   const k = el.dataset.s, n = +el.dataset.n;
-  if (k === 'crumb') {
+  if (k === 'pal' || k === 'crumb') { const h = $('hopper'); h.classList.remove('hop'); h.getBoundingClientRect(); h.classList.add('hop'); }
+  if (k === 'pal') { chime(7, 12); say(CONFIG.crumbLater[phase]); }
+  else if (k === 'crumb') {
     const line = CONFIG.crumb[Math.min(knocks++, CONFIG.crumb.length - 1)];
     chime(-12, -12); if (knocks >= 3) find('crumb');
     pop('out', 4600); say(line);
-    const h = $('hopper'); h.classList.remove('hop'); h.getBoundingClientRect(); h.classList.add('hop');
   } else if (k === 'bulbs') {
     chime([0, 4, 7, 12][n]); if (S.found.includes(k)) return;
     lamps.has(n) ? lamps.delete(n) : lamps.add(n);
@@ -501,7 +517,7 @@ $('art').addEventListener('keydown', e => { const el = e.target.closest('[data-s
 document.addEventListener('pointermove', look); document.addEventListener('pointerdown', look);
 function look(e) {
   const ps = document.querySelectorAll('.pupil'); if (!ps.length) return;
-  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('art').getScreenCTM().inverse()), dx = p.x - 300, dy = p.y - 374, d = Math.hypot(dx, dy) || 1, k = Math.min(7, d / 20);
+  const c = $('hopper').getBoundingClientRect(), dx = e.clientX - c.x - c.width / 2, dy = e.clientY - c.y - c.height / 2, d = Math.hypot(dx, dy) || 1, k = Math.min(7, d / 20);
   ps.forEach(g => g.setAttribute('transform', `translate(${dx / d * k} ${dy / d * k})`));
 }
 if (!calm) setInterval(() => { if (phase < 0 && !document.hidden && !$('gift')?.getAttribute('class')) pop('peep', 1900); }, 6000);
@@ -514,7 +530,7 @@ const act = {
   bake() { S.baked = true; save(); render('bake'); up(); burst(60); },
   add() { let x, y; do { x = 160 + Math.random() * 280; y = 280 + Math.random() * 215; } while (!onCake(x, y)); addDot(x, y); },
   undo() { S.sprinkles.pop(); save(); render(); },
-  iced() { S.iced = true; save(); render(); up(); burst(90); },
+  iced() { S.iced = true; save(); render('name'); up(); burst(90); },
   seal() { if (!S.draft.trim()) return; S.sealed = true; save(); render('seal'); up(); burst(60); },
   light() { lit = true; held = 0; render(); up(); song(); },
   again() { S.blown = false; act.light(); },
