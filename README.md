@@ -18,7 +18,7 @@ Open `index.html` and edit the `CONFIG` block at the top: names, notes, letter, 
 
 ## Preview any night
 
-Add one of these to the end of the page address: `#peek-before`, `#peek-1`, `#peek-2`, `#peek-3`, `#peek-midnight`, `#peek-birthday`.
+Add one of these to the end of the page address: `#peek-before`, `#peek-1`, `#peek-2`, `#peek-3`, `#peek-hour`, `#peek-midnight`, `#peek-birthday`.
 Send her the address **without** a `#peek` ending.
 
 ## Reset
