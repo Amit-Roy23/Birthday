@@ -14,6 +14,7 @@ A one-page birthday surprise. She makes a cake over three nights, and it comes a
 
 | Opens (her phone's time) | What it is |
 | --- | --- |
+| 1 January, 12 AM | **Happy New Year**: a ten second countdown, she pushes the 6 out of 2026, then fireworks, her name in the sky and five wish lanterns |
 | 1 January, 12 AM | **How we met**: a request to join her world. Decline runs away, Accept reveals the Genshin photos |
 | 1 January, 12 AM | **The height case**: she shrinks him, he springs back taller, and Crumb brings a photo as evidence |
 | 2 January, 12 AM | **A thousand kilometres**: she drags the train from West Bengal to Jhansi, video calls connect on the way |
@@ -36,7 +37,7 @@ Open `index.html` and edit the `CONFIG` block at the top: names, notes, letter, 
 
 ## Preview any night
 
-Add one of these to the end of the page address: `#peek-before`, `#peek-1`, `#peek-2`, `#peek-3`, `#peek-10pm` (12 seconds before the boxes open), `#peek-gifts`, `#peek-hour`, `#peek-midnight`, `#peek-birthday`.
+Add one of these to the end of the page address: `#peek-before`, `#peek-1`, `#peek-2`, `#peek-3`, `#peek-newyear` (12 seconds before the New Year), `#peek-10pm` (12 seconds before the boxes open), `#peek-gifts`, `#peek-hour`, `#peek-midnight`, `#peek-birthday`.
 Previews remember which surprises you opened, apart from her real progress. `#reset` clears both.
 Send her the address **without** a `#peek` ending.
 

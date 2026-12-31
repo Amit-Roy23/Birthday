@@ -6,7 +6,7 @@
 #surprises{background:var(--pink);padding:clamp(36px,5vw,64px) max(5vw,20px)}
 #surprises>p{margin-top:10px}
 #surprises{background:#ffd9c7!important;position:relative}
-#shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px;row-gap:26px}
+#shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;row-gap:26px}
 #shelf button{position:relative;display:grid;justify-items:center;align-content:start;padding:10px 0 0;background:none;border-radius:20px;-webkit-tap-highlight-color:transparent}
 #shelf svg{display:block;width:min(150px,86%);overflow:visible;position:relative;z-index:1}
 .tag{position:relative;display:grid;gap:3px;width:100%;min-height:92px;align-content:start;text-align:center;padding:28px 8px 8px;font-weight:400}
@@ -49,6 +49,35 @@ img.lost{visibility:hidden}
 #big[open]{display:grid;justify-items:center;gap:12px;animation:pop .35s}
 #big::backdrop{background:#22040ee6}
 #big img{max-width:94vw;max-height:80svh;border-radius:14px;display:block}
+
+/* happy new year */
+#ch-year{background:#0d1238;color:#fff;padding-bottom:clamp(170px,26vw,270px);min-height:100svh;display:grid;align-items:center}
+#ch-year :focus-visible{outline-color:#fff}
+#bang{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#yearsay{min-height:2.1em;display:grid;place-items:center;max-width:18ch;color:#fff}
+.fine #yearsay{font-size:clamp(38px,7vw,76px);color:var(--butter)}
+#digits{display:flex;justify-content:center;font:400 clamp(96px,27vw,290px)/.95 Caprasimo,Georgia,serif;color:var(--butter)}
+#digits>span{position:relative;display:block;animation:bob 4s calc(var(--i)*-.6s) ease-in-out infinite}
+.new7{display:block;font-weight:400;opacity:0}
+#old{position:absolute;inset:0;width:100%;padding:0;background:none;font:inherit;color:#ff7f9c;border-radius:20px;z-index:3}
+#old i{display:block;font-style:normal;position:relative;transform-origin:85% 95%;transform:rotate(calc(var(--p,0)*17deg));transition:transform .5s cubic-bezier(.3,2.4,.5,.8);animation:shiver 2.2s infinite}
+#old svg{position:absolute;left:20%;top:47%;width:60%}
+#ch-year .wrap{transition:opacity .7s}.stage .wrap{opacity:.04;pointer-events:none}
+#old.shove{animation:no .4s}
+.fine #old{visibility:hidden}.fine .new7{opacity:1}
+.fresh2 #old{visibility:visible;pointer-events:none}.fresh2 #old i{animation:tumble 1.6s cubic-bezier(.5,0,.9,.5) both}
+.fresh2 .new7{animation:landing .9s .7s cubic-bezier(.3,1.5,.5,1) both}
+#after{display:none;justify-items:center;gap:20px}.fine #after{display:grid}.fresh2 #after>*{animation:up 1s 1.8s both}
+.big2{font-size:clamp(18px,2.2vw,22px);line-height:1.55}.ask2{font:400 clamp(21px,3vw,28px)/1.25 Caprasimo,Georgia,serif;max-width:24ch;margin-top:22px}
+#write{position:relative;z-index:3}
+#lamps{display:grid;grid-template-columns:repeat(5,minmax(0,84px));gap:clamp(6px,2vw,26px);justify-content:center;width:100%;position:relative;z-index:3}
+.lamp{padding:0;background:none}.lamp svg{display:block;width:100%;filter:drop-shadow(0 0 12px #ff9d3f);animation:bob 3s calc(var(--i)*-.7s) ease-in-out infinite}
+.lamp:disabled{opacity:.18}.lamp.gone{opacity:1}.lamp.gone svg{animation:release 5s ease-in both}
+#asked{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-weight:600;font-size:18px}
+#asked li{background:#ff9d3f;color:#33040f;border-radius:18px;padding:12px 20px}#asked li:last-child{animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
+.roofs{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:end;background:linear-gradient(#0000 calc(100% - 26px),#050820 0);padding-bottom:22px}
+.home2{position:relative;width:clamp(130px,30vw,330px)}.home2>svg{display:block;width:100%;filter:brightness(.55)}
+.who2{position:absolute;bottom:0;right:-24%;width:22%}.far2 .who2{right:auto;left:-24%}.who2 svg{display:block;width:100%;animation:breathe 1.6s infinite}.fine .who2 svg{animation:cheer .7s ease-in-out infinite alternate}
 
 /* how we met */
 #ch-met{background:#10273f;color:#fff}
@@ -288,6 +317,11 @@ img{-webkit-user-drag:none}
 @keyframes sway2{from{transform:rotate(calc(var(--a) - 2deg))}to{transform:rotate(calc(var(--a) + 2deg))}}
 @keyframes swing{20%{transform:rotate(9deg)}45%{transform:rotate(-7deg)}70%{transform:rotate(4deg)}}
 @keyframes hangup{from{opacity:0;transform:translateY(-90px)}}
+@keyframes shiver{0%,80%,100%{translate:0 0}84%,92%{translate:-3px 0}88%,96%{translate:3px 0}}
+@keyframes tumble{0%{transform:rotate(34deg)}30%{transform:rotate(80deg)}85%{opacity:1}100%{transform:translate(60px,120svh) rotate(420deg);opacity:0}}
+@keyframes landing{0%{opacity:0;transform:translateY(-90svh) rotate(-30deg)}60%{opacity:1}}
+@keyframes release{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(30px,-90svh) scale(.35)}}
+@keyframes cheer{to{transform:translateY(-14%) rotate(4deg)}}
 @keyframes nod{50%{transform:translateY(5px)}}
 @keyframes toast{from{transform:translate(-50%,120px)}}
 @keyframes up{from{opacity:0;transform:translateY(28px)}}
@@ -319,7 +353,7 @@ img{-webkit-user-drag:none}
 @keyframes blink2{50%{opacity:0}}
 
 @media(max-width:760px){
-  #shelf{grid-template-columns:repeat(2,minmax(0,1fr))}#shelf svg{width:min(130px,80%)}
+  #shelf svg{width:min(120px,84%)}.tag{padding-inline:3px}.tag strong{font-size:clamp(13.5px,4vw,18px)}.tag small{font-size:clamp(13px,3.5vw,14px)}
   #arena{min-height:460px}#invite{grid-template-columns:76px minmax(0,1fr);padding:16px}.who{width:76px;height:76px}
   .wrap.two{grid-template-columns:minmax(0,1fr)}
   #cards{gap:10px}.front{padding:8px 8px 14px}.front strong{font-size:18px}.front p{font-size:15px}.five svg{width:16px}
