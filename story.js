@@ -11,7 +11,31 @@ const e = s => A.esc(s);
 const later = (f, ms) => { const r = run; setTimeout(() => r === run && f(), ms); };
 const again = (el, c) => { el.classList.remove(c); el.getBoundingClientRect(); el.classList.add(c); };   // replay an animation
 const when = k => at(k).toLocaleDateString('en-GB', {day: 'numeric', month: 'long'}) + (C.surprises[k].hour ? ', ' + at(k).toLocaleTimeString('en-US', {hour: 'numeric'}) : '');
-const pic = (f, alt, cls = '') => `<button class="pic ${cls}" data-big="${e(f)}" aria-label="See larger: ${e(alt)}"><img src="${e(f)}" alt="${e(alt)}"></button>`;
+/* ---------- locked photos ----------
+   The key is never in these files. It comes in the link (#love-KEY) and is then remembered on her device. */
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const shut = f => { const n = f.replace(/^photos\/|\.webp$/g, ''); return (C.locked || []).includes(n) ? n : ''; };
+const ready = {}; let usedKey = '';
+const source = f => { const n = shut(f); return n ? `src="${ready[n] || BLANK}" data-lock="${n}"` : `src="${A.esc(f)}"`; };
+const soon = (im, on) => { const b = im.parentElement; b?.classList.toggle('soon', on); if (b?.matches('.pic')) b.disabled = on; };
+const fillIn = () => document.querySelectorAll('img[data-lock]').forEach(im => { const u = ready[im.dataset.lock]; if (u && im.src !== u) im.src = u; soon(im, !u); });
+async function unlock() {
+  let k = (location.hash.match(/^#love-([\w-]{22})$/) || [])[1];
+  try { if (k) localStorage.setItem('cake-key', k); else k = localStorage.getItem('cake-key'); } catch {}
+  if (!k || k === usedKey) return fillIn();
+  usedKey = k;
+  try {
+    const raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    await Promise.all((C.locked || []).map(async n => {
+      for (let go = 0; go < 3 && !ready[n]; go++) try {
+        const res = await fetch(`photos/${n}.lock`); if (!res.ok) throw 0;
+        const d = await res.arrayBuffer(); ready[n] = URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name: 'AES-GCM', iv: d.slice(0, 12)}, key, d.slice(12))], {type: 'image/webp'}));
+      } catch { await new Promise(r => setTimeout(r, 800)); }
+      fillIn();
+    }));
+  } catch { fillIn(); }
+}
+const pic = (f, alt, cls = '') => `<button class="pic ${cls}" data-big="1" aria-label="See larger: ${e(alt)}"><img ${source(f)} alt="${e(alt)}"></button>`;
 const many = (n, f) => Array.from({length: n}, (_, i) => f(i)).join('');
 const HEART = '<svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29Q-6 13 3 4q8-7 13 4 5-11 13-4 9 9-13 25z"/></svg>';
 
@@ -339,7 +363,7 @@ const bad = {
 
 /* ---------- 3 January: what he sees ---------- */
 const eyes = {
-  html: () => `<div class="sea" aria-hidden="true">${many(16, i => `<i style="left:${(i * 37) % 98}%;--s:${10 + (i * 13) % 34}px;--d:${-i * 1.1}s;--t:${8 + i % 5 * 2}s"></i>`)}</div><div class="wrap two"><div id="gaze" data-look="${st.ask >= 3 ? 'all' : ''}"><img src="${e(C.eyes.photo)}" alt="My favourite photo of you, smiling under a blue sky">${many(4, i => `<i style="animation-delay:${i * .9}s"></i>`)}</div>
+  html: () => `<div class="sea" aria-hidden="true">${many(16, i => `<i style="left:${(i * 37) % 98}%;--s:${10 + (i * 13) % 34}px;--d:${-i * 1.1}s;--t:${8 + i % 5 * 2}s"></i>`)}</div><div class="wrap two"><div id="gaze" data-look="${st.ask >= 3 ? 'all' : ''}"><img ${source(C.eyes.photo)} alt="My favourite photo of you, smiling under a blue sky">${many(4, i => `<i style="animation-delay:${i * .9}s"></i>`)}</div>
     <div><h2>${e(C.surprises.eyes.title)}</h2><p>${e(C.eyes.intro)}</p><div id="chat" aria-live="polite">${C.eyes.ask.slice(0, st.ask).map(eyes.said).join('')}</div><button class="main" id="askgo"></button><p class="end" id="eyesend">${e(C.eyes.end)}</p></div></div>`,
   said: ([q, a, z]) => `<p class="q">${e(q)}</p><p class="a">${e(a)} <em>${e(z)}</em></p>`,
   wire() {
@@ -450,10 +474,10 @@ function tick() {
   const sig = KEYS.filter(isOpen).join(), min = Math.floor(A.now() / 6e4);
   if (sig === opened && min === minute) return;
   const live = opened !== null && sig !== opened;     // it opened while she was looking
-  opened = sig; minute = min; if (live || !$('story').childElementCount) show(live); nav();
+  opened = sig; minute = min; if (live || !$('story').childElementCount) { show(live); fillIn(); } nav();
 }
 function start(api) {
-  A = api; st = A.state(); run++; opened = null; woke.clear(); Object.assign(st, {...fresh(), ...st}); $('guide').classList.remove('on'); $('puffs').innerHTML = ''; $('story').innerHTML = ''; $('toast').hidden = true;
+  A = api; unlock(); st = A.state(); run++; opened = null; woke.clear(); Object.assign(st, {...fresh(), ...st}); $('guide').classList.remove('on'); $('puffs').innerHTML = ''; $('story').innerHTML = ''; $('toast').hidden = true;
   seer?.disconnect();
   seer = new IntersectionObserver(es => es.forEach(x => {
     x.target.classList.toggle('here', x.isIntersecting);      // animations only run while on screen
@@ -466,7 +490,7 @@ document.addEventListener('click', ev => {
   const g = ev.target.closest('[data-go]'), p = ev.target.closest('[data-big]'), d = $('big');
   if (g?.getAttribute('aria-disabled')) { again(g, 'shake'); FX.squeak(); }        // still asleep
   else if (g) { $('toast').hidden = true; const pot = g.closest('#shelf'); if (pot) { puffAt(g.querySelector('.bloom'), 'petal', 16, 120); again(g, 'hopping'); FX.boing(); } setTimeout(() => go(g.dataset.go), pot && !A.calm ? 420 : 0); }
-  else if (p) { d.innerHTML = `<img src="${e(p.dataset.big)}" alt="${e(p.querySelector('img').alt)}"><button class="main">Close</button>`; d.showModal(); }
+  else if (p) { d.innerHTML = `<img src="${e(p.querySelector('img').src)}" alt="${e(p.querySelector('img').alt)}"><button class="main">Close</button>`; d.showModal(); }
   else if (d.open && ev.target.closest('#big')) d.close();
 });
 document.addEventListener('pointerdown', ev => {           // every tap leaves a few hearts
@@ -476,6 +500,6 @@ document.addEventListener('pointerdown', ev => {           // every tap leaves a
 });
 /* Nothing on the page can be picked up, copied or dragged out. Text boxes still work. */
 for (const n of ['contextmenu', 'dragstart', 'selectstart', 'copy']) document.addEventListener(n, ev => { if (!ev.target.closest?.('input,textarea')) ev.preventDefault(); });
-document.addEventListener('error', ev => { if (ev.target.tagName !== 'IMG') return; ev.target.classList.add('lost'); const b = ev.target.closest('.pic'); if (b) { b.classList.add('soon'); b.disabled = true; } }, true);   // a missing photo gets a small sign, never a blank
+document.addEventListener('error', ev => { if (ev.target.tagName !== 'IMG') return; ev.target.classList.add('lost'); soon(ev.target, true); }, true);   // a missing photo gets a small sign, never a blank
 return {fresh, start, tick};
 })();

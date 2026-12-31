@@ -29,6 +29,8 @@ The surprises are a shelf of tulips in pots. Each one sleeps until its time, the
 Riddle answers: 1 `ring`, 2 `tulip` (or "two lips"), 3 `snacks` (or cookies, brownie, nuts, chocolate). Capitals and small spelling mistakes are fine.
 Times, words, riddles, hints and accepted answers are all in `CONFIG` in `index.html`. `story.js` and `story.css` hold how the surprises work and look. Photos are in `photos/`.
 
+The photos of people are stored locked (`.lock`, AES-GCM), because this repository is public. They open only through the secret link, `https://<the page>/#love-<key>`, once per browser. The key is not in this repository, so keep the link safe: without it the photos have to be locked again with a new key.
+
 If she misses a night, it waits for her. Her progress is saved in her own browser.
 
 ## Personalise
