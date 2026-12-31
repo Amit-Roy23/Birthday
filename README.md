@@ -10,6 +10,24 @@ A one-page birthday surprise. She makes a cake over three nights, and it comes a
 | 2 January | She hides a wish inside; the last 10 seconds before midnight fill the screen |
 | 3 January, and after | She lights the candles, blows them out, and gets the letter and her wish back |
 
+## The surprises under the cake
+
+| Opens (her phone's time) | What it is |
+| --- | --- |
+| 1 January, 12 AM | **How we met**: a request to join her world. Decline runs away, Accept reveals the Genshin photos |
+| 1 January, 12 AM | **The height case**: she shrinks him, he springs back taller, and Crumb brings a photo as evidence |
+| 2 January, 12 AM | **A thousand kilometres**: she drags the train from West Bengal to Jhansi, video calls connect on the way |
+| 2 January, 10 PM | **Three boxes**: she may "choose one", cannot, and gets all three. Each opens with a riddle |
+| 3 January, 12 AM | **Cover girl**: three camera flashes reveal the magazine cover, then pick-up lines |
+| 3 January, 12 AM | **What I see**: he tries to answer her questions while looking at his favourite photo |
+| 3 January, 12 AM | **Join the stars**: she joins blinking stars into a heart with both names in it |
+| 3 January, 12 AM | **Every little us**: every photo on one string of lights |
+
+The surprises are a shelf of tulips in pots. Each one sleeps until its time, then blooms. Anything she reveals stays revealed.
+
+Riddle answers: 1 `ring`, 2 `tulip` (or "two lips"), 3 `snacks` (or cookies, brownie, nuts, chocolate). Capitals and small spelling mistakes are fine.
+Times, words, riddles, hints and accepted answers are all in `CONFIG` in `index.html`. `story.js` and `story.css` hold how the surprises work and look. Photos are in `photos/`.
+
 If she misses a night, it waits for her. Her progress is saved in her own browser.
 
 ## Personalise
@@ -18,7 +36,8 @@ Open `index.html` and edit the `CONFIG` block at the top: names, notes, letter, 
 
 ## Preview any night
 
-Add one of these to the end of the page address: `#peek-before`, `#peek-1`, `#peek-2`, `#peek-3`, `#peek-hour`, `#peek-midnight`, `#peek-birthday`.
+Add one of these to the end of the page address: `#peek-before`, `#peek-1`, `#peek-2`, `#peek-3`, `#peek-10pm` (12 seconds before the boxes open), `#peek-gifts`, `#peek-hour`, `#peek-midnight`, `#peek-birthday`.
+Previews remember which surprises you opened, apart from her real progress. `#reset` clears both.
 Send her the address **without** a `#peek` ending.
 
 ## Reset

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>A cake for you</title>
-<meta name="claude:search" content="A birthday countdown page where a cake is made over three nights: mix it, ice and decorate it, then hide a wish inside. At midnight on the birthday the candles can be lit and blown out to open a letter. Before that, a wrapped box with a small creature inside and four hidden secrets to find. Illustrated night kitchen in cherry red and pink. Also a birthday surprise, advent-style countdown or interactive greeting card.">
+<meta name="claude:search" content="A birthday countdown page where a cake is made over three nights: mix it, ice and decorate it, then hide a wish inside. At midnight on the birthday the candles can be lit and blown out to open a letter. Before that, a wrapped box with a small creature inside and four hidden secrets to find. Below the cake, a shelf of tulips in pots that bloom on their own dates opens eight surprises: a game invitation whose decline button runs away, a height trial, a train to drag, three boxes locked with riddles, a magazine cover, a favourite photo, a heart drawn by joining stars and a string of photos. Illustrated night kitchen in cherry red and pink. Also a birthday surprise, advent-style countdown or interactive greeting card.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=DM+Sans:opsz,wght@9..40,400;9..40,600&display=swap">
@@ -15,7 +15,7 @@
 const CONFIG = {
   birthday: '2027-01-03',   // year-month-day. Unlocks at 12:00 AM on this date, on her phone's clock
   herName: 'Minnu Rani',    // the first word goes on the candles, one letter each. Empty = "my love"
-  yourName: '',             // signs the letter. Empty = "Yours, always"
+  yourName: 'Sotumon',      // signs the letter. Empty = "Yours, always"
   candles: 5,               // only used when the first name is empty or longer than 7 letters
 
   // Before the first night: Crumb lives in the box, and four secrets are hidden in the picture.
@@ -80,6 +80,167 @@ const CONFIG = {
   // Optional photos shown under the letter: [file, caption]. Put files next to this page.
   // photos: [['photos/us.jpg', 'That day at the beach']],
   photos: [],
+
+  /* ---------- The surprises under the cake ----------
+     Each one opens by itself. night: 1 = 1 January, 2 = 2 January, 3 = the birthday. hour: 0 to 23, her phone's time. */
+  surprises: {
+    met:   {night: 1, hour: 0,  title: 'How we met',           tease: 'Somebody is at your door'},
+    tall:  {night: 1, hour: 0,  title: 'The height case',      tease: 'Crumb is the judge. Bring evidence'},
+    far:   {night: 2, hour: 0,  title: 'A thousand kilometres', tease: 'A train that only you can move'},
+    gifts: {night: 2, hour: 22, title: 'Three boxes',          tease: 'Do not be late for this one'},
+    bad:   {night: 3, hour: 0,  title: 'Cover girl',           tease: 'Bring a camera'},
+    eyes:  {night: 3, hour: 0,  title: 'What I see',           tease: 'The thing I never say properly'},
+    heart: {night: 3, hour: 0,  title: 'Join the stars',       tease: 'The sky is missing a line'},
+    wall:  {night: 3, hour: 0,  title: 'Every little us',      tease: 'All of it, on one string'},
+  },
+
+  // Crumb pops up in the corner with these the first time she reaches each surprise
+  guide: {
+    met: 'Psst. I would not trust the Decline button.',
+    tall: 'All rise! I am the judge. I brought a tiny hammer.',
+    far: 'Tickets, please. Oh, it is you. Go ahead.',
+    gifts: 'I do not know what is inside. I am a terrible liar.',
+    bad: 'Should I be scared? I feel like I should be scared.',
+    eyes: 'He has been staring for an hour. I checked.',
+    heart: 'Follow the star that blinks. That one is waiting for you.',
+    wall: 'I hung every one of these myself. With these tiny hands.',
+  },
+
+  met: {
+    intro: 'Before the calls and the trains, there was a game called Genshin Impact, a map far too big, and one little message on the screen.',
+    ask: 'wants to join your world',
+    small: 'He says he will help with the quests. He will not.',
+    no: ['Decline', 'Nope', 'Too slow', 'Nice try', 'I have legs', 'Still running', 'Not today', 'Just accept'],
+    yes: 'He joined your world. He never left.',
+    wishes: [   // [photo, name on the card, words under it]
+      ['photos/game1.webp', 'The quiet one', 'Sitting on a wall in Genshin, doing none of the quests. My favourite kind of adventure.'],
+      ['photos/game2.webp', 'The matching one', 'Of all the characters, we both turned up as the same one. I should have known right then.'],
+    ],
+    end: 'You pressed Accept once, and I got a whole new world. I mean the real one.',
+  },
+
+  tall: {
+    intro: 'Minnu Rani claims that Sotumon is very small. The court will now check. Slide him down to the height you think he is.',
+    lines: [
+      'Boing. He came back up. How strange. Try again.',
+      'Even taller now. The harder you push, the more he grows.',
+      'Crumb has seen enough. Bring in the photograph.',
+    ],
+    photo: 'photos/meet1.webp',
+    verdict: 'Verdict: the queen says he is small, so he is small. The measuring tape has been told to apologise.',
+  },
+
+  far: {
+    her: 'Jhansi', him: 'West Bengal', km: 1000,
+    intro: 'You are in Jhansi. I am in West Bengal. Drag the train and bring me to you.',
+    calls: [    // answered one by one as the train passes
+      ['photos/call2.webp', '12:11. One smile, and I forgot why I called.'],
+      ['photos/call1.webp', '1:29. You fell asleep. I stayed.'],
+      ['photos/call3.webp', '3:53. The butterflies on my head are accurate.'],
+    ],
+    arrive: 'Zero kilometres. My favourite number.',
+    photos: [
+      ['photos/meet3.webp', 'No network needed.'],
+      ['photos/meet2.webp', 'That whole fort, and I was looking at you.'],
+    ],
+  },
+
+  gifts: {
+    sign: 'Choose one gift. Only one. Choose well.',
+    dodge: [    // what happens when she tries to choose
+      'That one? It got shy. Try again.',
+      'They swapped places. Sneaky. Now choose, quickly.',
+      'Hmm. No. You cannot choose one.',
+    ],
+    all: 'You have to have all three, hehe.',
+    rule: 'Each box is locked with a riddle. Tap a box, any order you like.',
+    boxes: [    // answers: any of these opens it. near: [words, reply] for a close guess
+      {
+        photo: 'photos/gift1.webp', name: 'A ring',
+        riddle: ['I have no beginning and I have no end.', 'I carry a heart, but it never beats.', 'You have ten places to keep me,', 'and I only need one.'],
+        answers: ['ring', 'rings', 'anguthi', 'angoothi', 'anguthhi', 'अंगूठी', 'अँगूठी', 'আংটি'],
+        near: [[['earring', 'earrings', 'bracelet', 'bangle', 'necklace', 'chain', 'locket', 'jewellery', 'jewelry', 'diamond'], 'Very warm. But where do you have exactly ten places?'], [['circle', 'love', 'infinity'], 'The right shape, but you can wear this one.']],
+        hints: ['The ten places are on your hands.', 'It is round, it shines, and it goes on a finger.', 'Four letters. R, then I, then...'],
+        words: 'A heart, so you always have mine with you. It adjusts, so I never had to ask your size and ruin the surprise.',
+      },
+      {
+        photo: 'photos/gift2.webp', name: 'A tulip',
+        riddle: ['I bloom, but I never drink.', 'I was never in the ground, and I will never fade.', 'Say my name slowly', 'and you will hear my favourite part of your face, twice.'],
+        answers: ['tulip', 'toolip', 'twolips', 'two lips', 'ट्यूलिप', 'টিউলিপ'],
+        near: [[['flower', 'flowers', 'phool', 'ful', 'bouquet', 'फूल'], 'Yes, a flower. But which one? Say it slowly.'], [['rose', 'roses', 'lily', 'lotus', 'orchid', 'sunflower', 'lavender', 'gulab'], 'Right garden, wrong flower.'], [['lip', 'lips'], 'You heard it. Now which flower has them in its name?']],
+        hints: ['Look at the pots under the cake. What is growing in them?', 'Two of them. Two... lips.', 'Say "two lips" very fast.'],
+        words: 'Purple, handmade, and it never needs water. It will still be blooming on the days I cannot be there. And yes, two lips. I notice them every single time.',
+      },
+      {
+        photo: 'photos/gift3.webp', name: 'A box of snacks',
+        riddle: ['We arrive as a crowd and vanish one by one,', 'mostly after midnight.', 'Crumb will not look at us. We are family.', 'You will promise to share us. You will be lying.'],
+        answers: ['snack', 'snacks', 'cookie', 'cookies', 'biscuit', 'biscuits', 'brownie', 'brownies', 'chocolate', 'chocolates', 'nuts', 'almonds', 'dry fruits', 'open secret', 'hamper', 'namkeen', 'munchies'],
+        near: [[['food', 'sweets', 'sweet', 'cake', 'khana', 'mithai', 'candy', 'candies', 'chips'], 'So close that Crumb is sweating. What do you munch between meals?']],
+        hints: ['You can eat us.', 'We crunch. Think of what Crumb is made of.', 'Cookies, a brownie, nuts. What do you call all of us together?'],
+        words: 'Cookies, a brownie, and nuts, for the late nights on call. I expect to hear the crunching.',
+      },
+    ],
+    end: 'All three were always yours. They are real, and I am sending them to you in Jhansi. Keep the last cookie for me.',
+  },
+
+  bad: {
+    intro: 'Someone just walked in and the whole room went quiet. It is too dark to see. Take a photo.',
+    lines: ['Who is that?', 'Wait. That jacket.', 'Oh no. It is her.'],
+    photo: 'photos/baddie.webp',
+    cover: ['The jacket. The stare. The end of me.', 'Wanted for stealing one heart, last seen in West Bengal'],
+    news: 'Breaking news: one heart stolen. Suspect wore a leather jacket. Witness is still blushing.',
+    end: 'The softest girl I know, and she can also look like this. It is completely unfair.',
+    pickup: [   // [the line, how it went]
+      ['Are you from Jhansi? Because you conquered me without even picking up a sword.', 'Crumb stood up and clapped.'],
+      ['I am not short. I just fell for you.', 'Crumb fell off the chair.'],
+      ['Are you a five star? Because I would spend every wish I have on you.', 'Crumb is out of wishes too.'],
+      ['Is that jacket leather? Because my heart just went soft.', 'Crumb needs a minute.'],
+      ['Are you Wi-Fi? Because I feel the connection from a thousand kilometres away.', 'Full signal.'],
+      ['Excuse me, you dropped something. My jaw.', 'Crumb is helping to look for it.'],
+      ['If looks could kill, I would still ask you to look again.', 'Crumb called an ambulance.'],
+      ['Do you have a map? I went into your eyes and I cannot find the way out.', 'No rescue team has been sent. He likes it there.'],
+      ['Are you a train ticket? Because I would wait in line all night for you.', 'Confirmed. Window seat.'],
+      ['You do not need the jacket to be dangerous. You smile and I forget my own name.', 'Crumb had to remind him.'],
+    ],
+  },
+
+  eyes: {
+    intro: 'This is my favourite photo of you. Ask me something normal while I look at it.',
+    photo: 'photos/fav.webp',
+    ask: [      // [her question, how the answer starts, where it ends up, where the photo looks]
+      ['What did you eat today?', 'Well, first I had some', 'your eyes.', 'eyes'],
+      ['Okay. How was your day?', 'Good, good. I went to the', 'your lips.', 'lips'],
+      ['Are you even listening?', 'No. Sorry.', 'I drowned a while ago.', 'all'],
+    ],
+    end: 'It happens every time. I look at you, and I forget the sentence I was in. Nobody else notices me going under. Now you know.',
+  },
+
+  heart: {
+    intro: 'Touch the star that blinks, then draw to the next one, and the next. Something is hiding up here.',
+    names: ['Amit', 'Aadya'],
+    end: 'It was always up there. It only needed you to join it.',
+  },
+
+  // Every photo, hung on one string. [photo, words]
+  wall: {
+    intro: 'Every bit of us that I have, on one string. There is a lot of space left on it.',
+    photos: [
+      ['photos/game1.webp', 'Where it started'],
+      ['photos/game2.webp', 'Same face, twice'],
+      ['photos/call2.webp', 'Call at 12:11'],
+      ['photos/call1.webp', 'Call at 1:29'],
+      ['photos/call3.webp', 'Call at 3:53'],
+      ['photos/meet1.webp', 'Zero kilometres'],
+      ['photos/meet2.webp', 'My favourite seat'],
+      ['photos/meet3.webp', 'My favourite view'],
+      ['photos/fav.webp', 'My favourite photo'],
+      ['photos/baddie.webp', 'My favourite trouble'],
+      ['photos/gift1.webp', 'For your hand'],
+      ['photos/gift2.webp', 'For your table'],
+      ['photos/gift3.webp', 'For midnight'],
+    ],
+    end: 'The next photo on this string is the one we take when I see you again.',
+  },
 };
 </script>
 
@@ -204,6 +365,7 @@ figure img{width:100%;aspect-ratio:1;object-fit:cover;display:block;margin-botto
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<link rel="stylesheet" href="story.css">
 </head>
 <body>
 <main>
@@ -224,17 +386,25 @@ figure img{width:100%;aspect-ratio:1;object-fit:cover;display:block;margin-botto
         <button id="other" title="Count it another way" hidden></button>
       </div>
     </div>
+    <button id="below" hidden></button>
     <div id="step" aria-live="polite"></div>
   </section>
 </main>
 <section id="letter" hidden></section>
+<section id="surprises"></section>
+<div id="story"></div>
 <section id="nights">
   <h2>The recipe</h2>
   <p>Something new opens at midnight each night.</p>
   <ol id="list"></ol>
 </section>
 <canvas id="fx" aria-hidden="true"></canvas>
+<button id="toast" hidden></button>
+<div id="guide" aria-hidden="true"><p></p><i></i></div>
+<div id="puffs" aria-hidden="true"></div>
+<dialog id="big" aria-label="Photo"></dialog>
 
+<script src="story.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -257,9 +427,10 @@ const day = d => d.toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
 
 /* ---------- what she has done, kept on her device ---------- */
 const KEY = 'cake-' + CONFIG.birthday;
-const fresh = () => ({mixed: [], baked: false, icing: '', sprinkles: [], iced: false, draft: '', sealed: false, blown: false, found: []});
+const fresh = () => ({mixed: [], baked: false, icing: '', sprinkles: [], iced: false, draft: '', sealed: false, blown: false, found: [], story: STORY.fresh()});
 let S = fresh(), peeking = false, phase = -1, view = null, lit = false, held = 0, last = '';
-const save = () => { if (!peeking) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const PEEK = KEY + '-peek';          // previews remember which surprises were opened, apart from her real progress
+const save = () => { try { peeking ? localStorage.setItem(PEEK, JSON.stringify(S.story)) : localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const load = () => { try { return {...fresh(), ...JSON.parse(localStorage.getItem(KEY))}; } catch { return fresh(); } };
 const done = i => [S.baked, S.iced, S.sealed, S.blown][i];
 /* First unfinished night that is already open, so a missed night waits for her. */
@@ -376,7 +547,7 @@ const left = d => { const m = Math.max(1, Math.ceil((d - now()) / 6e4)), h = Mat
 
 function panel() {
   const t = task();
-  $('sound').hidden = phase !== 3 && phase >= 0; document.body.classList.toggle('lit', lit);
+  $('sound').hidden = false; document.body.classList.toggle('lit', lit);
   $('title').textContent = phase === 3 ? `Happy birthday, ${her}` : phase < 0 ? `Something is coming, ${her}` : 'A cake for you';
   let h = '';
   if (view !== null) {
@@ -455,6 +626,7 @@ function tick() {
     $('clocklabel').textContent = phase < 0 ? 'Opens in' : 'Your birthday is in';
     $('clock').innerHTML = txt.map(([n, l]) => `<div><span class="num">${String(n).padStart(2, '0')}</span><span>${n === 1 ? l.slice(0, -1) : l}</span></div>`).join('');
     melt(s);
+    STORY.tick();
     if ($('next') && phase < 3) $('next').textContent = phase === 2 ? `The candles can be lit in ${left(OPEN[3])}.` : `The next step opens in ${left(OPEN[phase + 1])}.`;
   }
 }
@@ -488,7 +660,11 @@ function melt(s) {
 function other(s) { if (s <= 3600 && way === 0) way = 1; const [a, n, w, z = ''] = WAYS[way](s); $('other').textContent = `or ${a}${n.toLocaleString('en-IN')} ${w}${n === 1 ? '' : 's'}${z}`; }
 
 /* ---------- music box ---------- */
-let ac, bus, loud = true;
+let ac, bus, fxBus, loud = true;
+function audio() {      // small sounds have their own channel, so they never cut the birthday song
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
+  try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); if (!fxBus) { fxBus = ac.createGain(); fxBus.connect(ac.destination); } fxBus.gain.value = loud ? 1 : 0; return [ac, fxBus]; } catch { return null; }
+}
 function note1(f, t, len) {
   [[1, .22], [2, .07], [4, .025]].forEach(([k, v]) => {
     const o = ac.createOscillator(), g = ac.createGain();
@@ -512,10 +688,10 @@ function song() {
 
 /* ---------- confetti ---------- */
 const cv = $('fx'), cx = cv.getContext('2d'); let bits = [], raf = 0;
-function burst(n) {
+function burst(n, el = $('scene')) {
   if (calm) return;
   cv.width = innerWidth; cv.height = innerHeight;
-  const r = $('scene').getBoundingClientRect(), x = r.left + r.width / 2, y = Math.max(60, r.top + r.height * .45);
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = Math.max(60, r.top + r.height * .45);
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 4 + Math.random() * 13; bits.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, r: Math.random() * 6, w: 6 + Math.random() * 8, c: DOTS[i % 5], life: 170 + Math.random() * 60}); }
   if (!raf) raf = requestAnimationFrame(fall);
 }
@@ -597,7 +773,7 @@ const act = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'sound') { loud = !loud; if (bus) bus.gain.value = loud ? 1 : 0; b.textContent = loud ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', loud); }
+  if (b.id === 'sound') { loud = !loud; for (const g of [bus, fxBus]) if (g) g.gain.value = loud ? 1 : 0; b.textContent = loud ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', loud); }
   else if (b.id === 'other') { way = (way + 1) % WAYS.length; other(Math.max(0, Math.ceil((OPEN[3] - now()) / 1000))); }
   else if (b.id === 'blow') { if (!viaHold && lit) blownOut(); viaHold = false; }  // assistive tech sends a bare click
   else if (b.dataset.mix) { const i = +b.dataset.mix; if (!S.mixed.includes(i)) { S.mixed.push(i); save(); render('mix'); } }
@@ -619,22 +795,24 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('#blow')) e
 document.addEventListener('visibilitychange', () => { if (document.hidden) blowStop(); else tick(); });
 
 /* ---------- start, and preview links for you ----------
-   Add one of these to the end of the link: #peek-before #peek-1 #peek-2 #peek-3 #peek-hour #peek-midnight #peek-birthday
+   Add one of these to the end of the link: #peek-before #peek-1 #peek-2 #peek-3 #peek-10pm #peek-gifts #peek-hour #peek-midnight #peek-birthday
    #reset clears everything done so far on this device. Never send her that one.
-   A preview never touches what is saved, and shows a yellow Preview label. */
+   A preview never touches her saved progress, and shows a yellow Preview label. */
 function start() {
   const wipe = location.hash === '#reset';   // clears progress on this device, then drops itself from the address
-  if (wipe) { try { localStorage.removeItem(KEY); } catch {} try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
-  const k = (location.hash.match(/^#peek-(before|1|2|3|hour|midnight|birthday)$/) || [])[1];
-  const H = 36e5, at = {before: +OPEN[0] - 9 * H, 1: +OPEN[0] + 9 * H, 2: +OPEN[1] + 9 * H, 3: +OPEN[2] + 9 * H, hour: +OPEN[3] - 59 * 6e4, midnight: +OPEN[3] - 15e3, birthday: +OPEN[3] + 1e3}[k];
+  if (wipe) { try { localStorage.removeItem(KEY); localStorage.removeItem(PEEK); } catch {} try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
+  const k = (location.hash.match(/^#peek-(before|1|2|3|10pm|gifts|hour|midnight|birthday)$/) || [])[1];
+  const H = 36e5, at = {before: +OPEN[0] - 9 * H, 1: +OPEN[0] + 9 * H, 2: +OPEN[1] + 9 * H, 3: +OPEN[2] + 9 * H, '10pm': +OPEN[2] + 22 * H - 12e3, gifts: +OPEN[2] + 22 * H + 6e4, hour: +OPEN[3] - 59 * 6e4, midnight: +OPEN[3] - 15e3, birthday: +OPEN[3] + 1e3}[k];
   peeking = !!k; shift = k ? at - Date.now() : 0; $('peek').hidden = !k;
   S = load(); lit = false; held = 0; view = null; last = ''; knocks = 0; lamps.clear(); hush();
   if (k) {
-    const n = {before: 0, 1: 0, 2: 1, 3: 2, hour: 3, midnight: 3, birthday: 3}[k]; S = fresh();
+    const n = {before: 0, 1: 0, 2: 1, 3: 2, '10pm': 3, gifts: 3, hour: 3, midnight: 3, birthday: 3}[k]; S = fresh();
     if (n > 0) { S.baked = true; S.mixed = CONFIG.ingredients.map((_, i) => i); }
     if (n > 1) { S.iced = true; S.icing = 'Strawberry'; S.sprinkles = STOCK.slice(); }
     if (n > 2) { S.sealed = true; S.draft = 'This is where her own wish will appear.'; }
+    try { S.story = JSON.parse(localStorage.getItem(PEEK)) || S.story; } catch {}
   }
+  STORY.start({state: () => S.story, audio, save, now, chime, burst, left, esc, calm, crumbArt, open: OPEN});
   phase = phaseNow(); render(); tick();
   if (wipe) say('All reset. Everything starts from the beginning.');
 }
