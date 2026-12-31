@@ -476,6 +476,6 @@ document.addEventListener('pointerdown', ev => {           // every tap leaves a
 });
 /* Nothing on the page can be picked up, copied or dragged out. Text boxes still work. */
 for (const n of ['contextmenu', 'dragstart', 'selectstart', 'copy']) document.addEventListener(n, ev => { if (!ev.target.closest?.('input,textarea')) ev.preventDefault(); });
-document.addEventListener('error', ev => { if (ev.target.tagName === 'IMG') ev.target.classList.add('lost'); }, true);   // a missing photo leaves a quiet blank
+document.addEventListener('error', ev => { if (ev.target.tagName !== 'IMG') return; ev.target.classList.add('lost'); const b = ev.target.closest('.pic'); if (b) { b.classList.add('soon'); b.disabled = true; } }, true);   // a missing photo gets a small sign, never a blank
 return {fresh, start, tick};
 })();
