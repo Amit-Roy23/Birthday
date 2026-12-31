@@ -4,7 +4,7 @@ const STORY = (() => {
 const $ = id => document.getElementById(id), C = CONFIG;
 const KEYS = Object.keys(C.surprises);
 let A, st, opened = null, minute = 0, seer, run = 0;       // A: helpers from the cake page. st: her saved progress. run: cancels old timers
-const fresh = () => ({wish: 0, tall: 0, far: 0, picks: 0, boxes: [], flash: 0, line: 0, ask: 0, heart: 0, seen: []});
+const fresh = () => ({push: 0, lamps: [], wish: 0, tall: 0, far: 0, picks: 0, boxes: [], flash: 0, line: 0, ask: 0, heart: 0, seen: []});
 const at = k => { const n = C.surprises[k], d = new Date(A.open[n.night]); d.setHours(n.hour); return d; };
 const isOpen = k => at(k) <= A.now();
 const e = s => A.esc(s);
@@ -47,6 +47,8 @@ const FX = {
   beat: () => { tone(110, 48, .16, {vol: .5}); tone(95, 42, .2, {vol: .4, at: .22}); },
   wink: () => { tone(740, 1480, .12, {at: .02}); tone(1480, 1976, .2, {at: .15, vol: .1}); },
   gavel: () => [0, .22].forEach(t => { noise(.05, 900, 400, {vol: .6, at: t}); tone(190, 90, .1, {vol: .4, at: t}); }),
+  boom: () => { noise(.7, 420, 60, {vol: .45}); [.12, .19, .24, .33, .41, .5].forEach(t => noise(.035, 5200, 3000, {vol: .1, at: t})); },
+  up: () => tone(380, 1500, .6, {vol: .03}),
   key: () => tone(1100 + Math.random() * 300, 900, .025, {type: 'square', vol: .02}),
   drip: () => tone(500, 1300, .12, {vol: .08}),
   star: i => { const f = 523 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][i % 13] / 12); tone(f, f, .5, {vol: .14}); tone(f * 2, f * 2, .35, {vol: .05}); },
@@ -80,6 +82,76 @@ const flutter = n => `<div class="flies" aria-hidden="true">${many(n, i => `<i s
 const YOU = `<svg viewBox="0 0 100 200" aria-hidden="true"><path d="M22 58q-4-46 28-46t28 46l4 52H18z" fill="#2b1712"/><path d="M34 190v-50h12v50zM54 190v-50h12v50z" fill="#3f6fa8"/><path d="M28 192h19v8H26zM53 192h19l2 8H53z" fill="#fff"/><path d="M50 88q28 0 30 60-30 10-60 0 2-60 30-60z" fill="#b9a5ec"/><circle cx="50" cy="56" r="25" fill="#dca57e"/><path d="M25 54q0-28 25-28t25 28q-10-14-25-13-15-1-25 13z" fill="#2b1712"/><g fill="#2b1712"><circle cx="41" cy="59" r="3.4"/><circle cx="59" cy="59" r="3.4"/></g><path d="M42 69q8 7 16 0" fill="none" stroke="#97163a" stroke-width="3.4" stroke-linecap="round"/><path d="M33 26l-5-20 13 9 9-14 9 14 13-9-5 20z" fill="#ffd65c"/></svg>`;
 const ME = `<svg viewBox="0 0 100 200" aria-hidden="true"><path d="M32 190v-56h15v56zM53 190v-56h15v56z" fill="#3a3540"/><path d="M26 192h21v8H24zM53 192h21l2 8H53z" fill="#fff"/><path d="M50 76q32 0 33 68-33 10-66 0 1-68 33-68z" fill="#23202b"/><circle cx="50" cy="48" r="26" fill="#a9714a"/><path d="M23 46q-6-32 14-34 6-10 18-5 18-2 21 14 5 10 1 25-7-14-13-17-14 5-26 1-10 4-15 16z" fill="#17100f"/><g fill="none" stroke="#17100f" stroke-width="2.6"><circle cx="40" cy="51" r="8"/><circle cx="60" cy="51" r="8"/><path d="M48 50h4"/></g><g fill="#17100f"><circle cx="40" cy="51" r="2.8"/><circle cx="60" cy="51" r="2.8"/></g><path d="M41 64q9 8 18 0" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>`;
 const mini = `<svg class="pal" viewBox="215 285 170 190" aria-hidden="true">${'@'}</svg>`;
+
+/* ---------- 1 January, 12 AM: push the old year out ---------- */
+const LAMP = '<svg viewBox="0 0 60 84" aria-hidden="true"><path d="M12 10q18-14 36 0l8 52q-26 14-52 0z" fill="#ff9d3f"/><path d="M22 6q8-4 16 0l3 62q-11 4-22 0z" fill="#ffd27a"/><path d="M4 62q26 14 52 0v5q-26 14-52 0z" fill="#c4562a"/><path d="M30 44q9 12 3 19-3 3-6 0-6-7 3-19z" fill="#fff6cf"/></svg>';
+const year = {
+  html: () => { const Y = C.year; return `<div class="sky" aria-hidden="true">${many(60, i => `<i style="left:${(i * 47.3) % 100}%;top:${(i * 29.1 + i * i) % 78}%;--s:${1 + i % 3}px;animation-delay:-${i % 8 * .5}s"></i>`)}</div><canvas id="bang" aria-hidden="true"></canvas>
+    <div class="wrap mid"><h2 id="yearsay" aria-live="polite"></h2>
+      <div id="digits">${[...Y.to].map((d, i) => d === Y.from[i] ? `<span style="--i:${i}">${e(d)}</span>` : `<span class="slot2" style="--i:${i}"><b class="new7">${e(d)}</b><button id="old" aria-label="Push the ${e(Y.from[i])} out"><i>${e(Y.from[i])}<svg viewBox="0 0 60 34" aria-hidden="true"><g fill="#fff"><circle cx="17" cy="20" r="12"/><circle cx="43" cy="20" r="12"/></g><g fill="#33040f"><circle cx="20" cy="22" r="6"/><circle cx="40" cy="22" r="6"/></g><path d="M5 5l20 7M55 5l-20 7" stroke="#33040f" stroke-width="5" stroke-linecap="round"/></svg></i></button></span>`).join('')}</div>
+      <div id="after"><p class="big2">${e(Y.words)}</p><p>${e(Y.tap)}</p><button class="main gold" id="write">Write my name in the sky</button>
+        <p class="ask2">${e(Y.ask)}</p><div id="lamps">${Y.wishes.map((_, i) => `<button class="lamp" data-i="${i}" style="--i:${i}" aria-label="Lantern ${i + 1}">${LAMP}</button>`).join('')}</div><ul id="asked"></ul><p class="end" id="yearend">${e(Y.end)}</p></div></div>
+    <div class="roofs" aria-hidden="true"><div class="home2">${FORT}<div class="who2">${YOU}</div></div><div class="home2 far2">${BRIDGE}<div class="who2">${ME}</div></div></div>`; },
+  wire(el) {
+    const Y = C.year, cv = $('bang'), g = cv.getContext('2d'), HUE = ['#ffd65c', '#ff7f9c', '#8fd3ff', '#b794f0', '#ff9d3f', '#fff']; let P = [], raf = 0, w = 0, h = 0, was = 0;
+    const size = () => { const W = el.clientWidth, H = el.clientHeight; if (W !== w || H !== h) { w = cv.width = W; h = cv.height = H; } };
+    const draw = t => {
+      const k = Math.min(3, (t - was) / 16.7 || 1); was = t;
+      g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.17)'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
+      const next = [];
+      for (const p of P) {
+        p.t += k;
+        if (p.rocket) { const f = Math.min(1, p.t / 38), q = 1 - (1 - f) ** 2; p.x = p.x0; p.y = p.y0 + (p.y1 - p.y0) * q; if (f === 1) { next.push(...blast(p.x, p.y, p.kind)); continue; } g.globalAlpha = 1; g.fillStyle = '#ffe9a8'; g.fillRect(p.x - 1.5, p.y - 4, 3, 8); next.push(p); continue; }
+        if (p.to) { const f = Math.min(1, p.t / 45), q = 1 - (1 - f) ** 3; p.x = p.x0 + (p.to[0] - p.x0) * q; p.y = p.y0 + (p.to[1] - p.y0) * q + Math.max(0, p.t - 170) ** 2 * .012; }
+        else { p.vx *= .965 ** k; p.vy = p.vy * .965 ** k + .045 * k; p.x += p.vx * k; p.y += p.vy * k; }
+        if (p.t > p.life) continue;
+        g.globalAlpha = Math.min(1, (p.life - p.t) / 28) * (p.t > 40 && Math.random() < .25 ? .4 : 1); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.3); g.fill(); next.push(p);
+      }
+      P = next; g.globalAlpha = 1; raf = P.length ? requestAnimationFrame(draw) : (g.clearRect(0, 0, w, h), 0);
+    };
+    const go2 = () => { size(); if (!raf) { was = performance.now(); raf = requestAnimationFrame(draw); } };
+    const blast = (x, y, kind) => {
+      const c = HUE[Math.random() * HUE.length | 0], c2 = HUE[Math.random() * HUE.length | 0], n = 64, z = Math.min(1.25, .7 + w / 1600); if (el.classList.contains('here')) FX.boom();
+      return Array.from({length: n}, (_, i) => {
+        const a = i / n * 6.283; let vx, vy;
+        if (kind === 'heart') { vx = .36 * 16 * Math.sin(a) ** 3; vy = -.36 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); }
+        else if (kind === 'ring') { const v = i % 2 ? 6 : 3.2; vx = Math.cos(a) * v; vy = Math.sin(a) * v; }
+        else { const v = 1.5 + Math.random() * 5.5; vx = Math.cos(a) * v; vy = Math.sin(a) * v; }
+        return {x, y, vx: vx * z, vy: vy * z, t: 0, life: 75 + Math.random() * 35, r: 1.4 + Math.random() * 1.3, c: kind === 'heart' ? '#ff5c7f' : i % 2 ? c : c2};
+      });
+    };
+    const fire = (x, y, kind) => { if (A.calm || P.length > 900) return; go2(); P.push({rocket: 1, x0: x, y0: h, y1: y, t: 0, kind: kind || ['heart', 'ring', 'ball'][Math.random() * 3 | 0]}); if (el.classList.contains('here')) FX.up(); };
+    /* the letters are drawn small and hidden, and each dot of them becomes a spark */
+    const spell = word => {
+      if (A.calm) return; go2(); const o = document.createElement('canvas'), W = o.width = Math.min(w * .88, 760) | 0, H = o.height = W * .42 | 0, q = o.getContext('2d'); let fs = H * .9;
+      q.font = `${fs}px Caprasimo,Georgia,serif`; fs *= Math.min(1, W * .94 / q.measureText(word).width); q.font = `${fs}px Caprasimo,Georgia,serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(word, W / 2, H / 2);
+      const d = q.getImageData(0, 0, W, H).data, gap = Math.max(5, W / 85), dots = []; for (let y = 0; y < H; y += gap) for (let x = 0; x < W; x += gap) if (d[((y | 0) * W + (x | 0)) * 4 + 3] > 120) dots.push([x, y]);
+      const b = el.getBoundingClientRect(), top = Math.max(20, Math.min(h - H - 40, innerHeight * .42 - b.top - H / 2)), cx = w / 2; FX.boom(); FX.twinkle();
+      for (const [x, y] of dots) P.push({x: cx, y: top + H / 2, x0: cx, y0: top + H / 2, to: [cx - W / 2 + x, top + y], t: -Math.random() * 8, life: 215 + Math.random() * 30, r: gap * .3, c: HUE[(x / W * 5 | 0) % 6]});
+    };
+    const show = () => {      // clear the stage, write the name, bring everything back
+      if (el.classList.contains('stage')) return; el.classList.add('stage'); go('year');
+      later(() => spell(Y.write), 750); later(() => el.classList.remove('stage'), A.calm ? 0 : 5200);
+    };
+    const out = () => st.push >= Y.stuck.length;
+    const upd = () => { const d = out(); el.classList.toggle('fine', d); $('yearsay').textContent = d ? Y.title : Y.stuck[st.push]; $('old').style.setProperty('--p', st.push); $('old').disabled = d; $('yearend').hidden = st.lamps.length < Y.wishes.length;
+      el.querySelectorAll('.lamp').forEach((b, i) => { b.disabled = st.lamps.includes(i); }); $('asked').innerHTML = st.lamps.map(i => `<li>${e(Y.wishes[i])}</li>`).join(''); };
+    upd();
+    $('old').onclick = () => {
+      st.push++; A.save(); again($('old'), 'shove'); puffAt($('old'), 'star', 8, 90);
+      if (!out()) { FX.squish(); FX.squeak(); return upd(); }
+      upd(); el.classList.add('fresh2'); FX.fall();
+      later(() => { FX.boing(); FX.gavel(); A.burst(140, $('digits')); A.chime(0, 4, 7, 12, 16, 19, 24); }, 900);
+      const r = () => { const b = el.getBoundingClientRect(); return -b.top + innerHeight * (.12 + Math.random() * .45); };
+      many(12, i => later(() => fire(w * (.1 + Math.random() * .8), r(), i % 3 ? '' : 'heart'), 1000 + i * 330)); go2(); later(show, 5600);
+    };
+    $('write').onclick = show;
+    el.addEventListener('click', ev => { if (!out() || ev.target.closest('button')) return; const b = el.getBoundingClientRect(); fire(ev.clientX - b.left, ev.clientY - b.top); });
+    $('lamps').onclick = ev => { const b = ev.target.closest('.lamp'); if (!b || b.disabled) return; const i = +b.dataset.i; b.classList.add('gone'); st.lamps.push(i); A.save(); FX.whoosh(); FX.star(st.lamps.length * 2); upd(); if (st.lamps.length === Y.wishes.length) later(() => { [.2, .5, .8].forEach(x => fire(w * x, Math.max(60, innerHeight * .25 - el.getBoundingClientRect().top), 'heart')); A.chime(0, 7, 12, 16); }, 1200); };
+    const idle = () => { if (out() && !el.classList.contains('stage') && el.classList.contains('here') && P.length < 260 && !document.hidden) fire(el.clientWidth * (.08 + Math.random() * .84), Math.max(40, innerHeight * (.1 + Math.random() * .4) - el.getBoundingClientRect().top)); later(idle, 2600 + Math.random() * 1800); };
+    later(idle, 2500);
+  },
+};
 
 /* ---------- 1 January: an invitation, and a Decline button with legs ---------- */
 const met = {
@@ -329,10 +401,11 @@ const wall = {
   wire(el) { el.querySelectorAll('.hang').forEach(h => h.addEventListener('pointerenter', () => { again(h, 'swing'); })); },
 };
 
-const CH = {met, tall, far, gifts, bad, eyes, heart, wall};
+const CH = {year, met, tall, far, gifts, bad, eyes, heart, wall};
 
 /* ---------- a shelf of pots: each surprise is a tulip that blooms on its night ---------- */
 const ICON = {
+  year: 'M11 1h2v7h-2zM11 16h2v7h-2zM1 11h7v2H1zM16 11h7v2h-7zM4 5l1.5-1.5 5 5L9 10zM18.5 3.5L20 5l-5 5-1.5-1.5zM9 14l1.5 1.5-5 5L4 19zM15 14l5 5-1.5 1.5-5-5z',
   met: 'M12 2q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10z',
   tall: 'M3 19l-1-13 6 5 4-8 4 8 6-5-1 13z',
   far: 'M4 5q0-3 4-3h8q4 0 4 3v11q0 3-3 3l2 3h-3l-2-3h-4l-2 3H5l2-3q-3 0-3-3zM7 6v5h10V6z',
@@ -342,7 +415,7 @@ const ICON = {
   heart: SHAPE.heart[0],
   wall: 'M3 2h18v20H3zM6 5v11h12V5z',
 };
-const POT = ['#e2264d', '#2fa6a4', '#ff7a3d', '#3f8fd0', '#d43a63', '#6a9a3c', '#8f63d9', '#c98a1b'];
+const POT = ['#f0a500', '#e2264d', '#2fa6a4', '#ff7a3d', '#3f8fd0', '#d43a63', '#6a9a3c', '#8f63d9', '#c98a1b'];
 const potArt = (k, i, on) => `<svg viewBox="0 0 120 190" aria-hidden="true"><g class="plant"><path d="M60 136Q${on ? '56 104 60 78' : '56 116 62 100 68 88 80 92'}" fill="none" stroke="#4c8a3f" stroke-width="6" stroke-linecap="round"/>
   <path class="leaf" d="M60 134Q30 130 26 ${on ? 88 : 112}q30 8 34 46z" fill="#5fa04e"/><path class="leaf r" d="M60 134q30-4 34-${on ? 40 : 18}-30 4-34 40z" fill="#4c8a3f"/>
   ${on ? `<g class="bloom"><path d="M60 82Q28 82 32 36q14 2 20 18z" fill="#6b3fbd"/><path d="M60 82q32 0 28-46-14 2-20 18z" fill="#5a31a6"/><path d="M60 82Q38 62 60 26q22 36 0 56z" fill="#8f63d9"/><path d="M60 82q-28-6-20-38 14 8 20 38zM60 82q28-6 20-38-14 8-20 38z" fill="#7a4fd0"/></g><g class="icon"><circle cx="60" cy="16" r="15" fill="#fff"/><path transform="translate(50.5 6.5) scale(.8)" d="${ICON[k]}" fill="#97163a" fill-rule="evenodd"/></g>`
@@ -368,6 +441,7 @@ function show(live) {
     if (!isOpen(k) || $('ch-' + k)) continue;
     const s = document.createElement('section'); s.id = 'ch-' + k; s.className = 'ch'; s.innerHTML = CH[k].html();
     $('story').append(s); CH[k].wire(s); seer.observe(s);
+    if (live && k === 'year') setTimeout(() => go(k), 900);          // straight from the countdown to the new year
     if (live) { woke.add(k); FX.twinkle(); const t = $('toast'); t.dataset.go ||= k; if (t.hidden || k === 'gifts') { t.dataset.go = k; t.textContent = `Just opened: ${C.surprises[k].title}`; } t.hidden = false; setTimeout(() => { t.hidden = true; }, 20000); A.chime(0, 7, 12); }
   }
 }
@@ -384,7 +458,7 @@ function start(api) {
   seer = new IntersectionObserver(es => es.forEach(x => {
     x.target.classList.toggle('here', x.isIntersecting);      // animations only run while on screen
     const k = x.target.id.slice(3);
-    if (x.isIntersecting) x.target.classList.add('came');
+    if (x.isIntersecting) { x.target.classList.add('came'); if ($('toast').dataset.go === x.target.id.slice(3)) $('toast').hidden = true; }
     if (x.isIntersecting && !st.seen.includes(k)) { st.seen.push(k); A.save(); nav(); guide(C.guide[k]); }
   }), {rootMargin: '-25% 0px'});
 }
@@ -397,7 +471,7 @@ document.addEventListener('click', ev => {
 });
 document.addEventListener('pointerdown', ev => {           // every tap leaves a few hearts
   if (!A) return; const b = ev.target.closest('button');
-  puff(ev.clientX, ev.clientY, ev.target.closest('.sky,#ch-heart,#ch-met,#ch-gifts') ? 'star' : 'heart', b ? 5 : 3, 46);
+  puff(ev.clientX, ev.clientY, ev.target.closest('#ch-year,.sky,#ch-heart,#ch-met,#ch-gifts') ? 'star' : 'heart', b ? 5 : 3, 46);
   if (b && b.closest('#story,#step,#big')) FX.pop();
 });
 /* Nothing on the page can be picked up, copied or dragged out. Text boxes still work. */
