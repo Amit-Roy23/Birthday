@@ -4,7 +4,7 @@ const STORY = (() => {
 const $ = id => document.getElementById(id), C = CONFIG;
 const KEYS = Object.keys(C.surprises);
 let A, st, opened = null, minute = 0, seer, run = 0;       // A: helpers from the cake page. st: her saved progress. run: cancels old timers
-const fresh = () => ({push: 0, lamps: [], wish: 0, tall: 0, far: 0, picks: 0, boxes: [], flash: 0, line: 0, ask: 0, heart: 0, seen: []});
+const fresh = () => ({push: 0, lamps: [], wish: 0, tall: 0, far: 0, picks: 0, boxes: [], hints: {}, flash: 0, ask: 0, heart: 0, seen: []});
 const at = k => { const n = C.surprises[k], d = new Date(A.open[n.night]); d.setHours(n.hour); return d; };
 const isOpen = k => at(k) <= A.now();
 const e = s => A.esc(s);
@@ -286,7 +286,7 @@ const gifts = {
     <div id="riddle"></div><div id="opened"></div><p class="end" id="giftend" hidden>${e(C.gifts.end)}</p></div>`,
   wire(el) {
     const B = C.gifts.boxes, G = C.gifts, sign = $('sign'), panel = $('riddle'), slots = [...el.querySelectorAll('.slot')];
-    let cur = null, miss = [0, 0, 0], busy = false, order = [0, 1, 2];
+    let cur = null, tries = 0, busy = false, order = [0, 1, 2];
     const say = t => { sign.textContent = t; again(sign, 'pop'); };
     const place = () => slots.forEach((s, i) => s.style.setProperty('--x', order[i] - i));
     const riddling = () => st.picks >= 3;
@@ -308,23 +308,34 @@ const gifts = {
       cur = i; FX.squeak(); panel.className = 'ask';
       panel.innerHTML = `<p class="verse">${b.riddle.map((l, j) => `<span style="animation-delay:${j * .5}s">${e(l)}</span>`).join('')}</p>
         <form id="guess" autocomplete="off"><label for="say${i}">What am I?</label><div class="row"><input id="say${i}" type="text" maxlength="40" enterkeyhint="done"><button class="main gold">Open it</button></div></form>
-        <p id="reply" role="status"></p><button class="plain" id="hintgo">Give me a hint</button>`;
-      paint(); { $('guess').onsubmit = ev => { ev.preventDefault(); guess(i, $('say' + i).value); }; $('hintgo').onclick = () => hint(i); }
+        <p id="reply" role="status"></p><div id="hintbox"></div>`;
+      hintbox(i);
+      paint(); { $('guess').onsubmit = ev => { ev.preventDefault(); guess(i, $('say' + i).value); }; }
       panel.scrollIntoView({block: 'nearest'});
     };
-    const hint = i => { const h = B[i].hints; $('reply').textContent = 'Hint: ' + h[Math.min(miss[i]++, h.length - 1)]; again($('reply'), 'pop'); };
+    /* One hint for each box, ever: one letter of the word, never the first. It is saved, so a refresh gives no second one. */
+    const hintbox = (i, neu) => {
+      const at = st.hints[i], w = [...B[i].word], h = $('hintbox');
+      if (at === undefined) { h.innerHTML = `<button class="plain" id="hintgo">${e(G.hint)}</button>`; $('hintgo').onclick = () => hint(i); return; }
+      h.innerHTML = `<div class="tiles${neu ? ' neu' : ''}" role="img" aria-label="One letter of it is ${e(w[at])}"><span class="got"><b>${e(w[at])}</b></span></div>`;      // only the letter: not its place, not how long the word is
+    };
+    const hint = i => {
+      if (busy || st.hints[i] !== undefined) return;
+      const w = [...B[i].word], can = w.map((l, j) => j).filter(j => w[j] !== w[0]);      // never the first letter, even where it comes again
+      st.hints[i] = can[Math.floor(Math.random() * can.length)]; A.save(); hintbox(i, true); FX.twinkle(); later(() => { const t = panel.querySelector('.tiles .got'); if (t) puffAt(t, 'star', 12, 90); }, 700);
+    };
     const guess = (i, t) => {
       if (busy || !tidy(t)) return;
       if (hits(t, B[i].answers, true)) return unlock(i);
       const near = B[i].near.find(([w]) => hits(t, w)); FX.squish(); again(slots[i].firstElementChild, 'no');
-      if (near) { $('reply').textContent = near[1]; again($('reply'), 'pop'); } else { hint(i); $('reply').textContent = 'Not that. ' + $('reply').textContent; }
+      $('reply').textContent = near ? near[1] : G.wrong[tries++ % G.wrong.length]; again($('reply'), 'pop');
       $('say' + i).select();
     };
     const unlock = i => {
       busy = true; const b = slots[i].firstElementChild; document.activeElement?.blur();
-      $('reply').textContent = 'Yes!'; $('hintgo').hidden = true; again(b, 'open'); FX.whoosh(); puffAt(b, i === 1 ? 'petal' : i ? 'star' : 'heart', 26, 190); A.chime(0, 4, 7, 12, 16);
+      $('reply').textContent = 'Yes!'; $('hintbox').hidden = true; again(b, 'open'); FX.whoosh(); puffAt(b, i === 1 ? 'petal' : i ? 'star' : 'heart', 26, 190); A.chime(0, 4, 7, 12, 16);
       slots[i].scrollIntoView({block: 'center'});
-      later(() => { st.boxes.push(i); A.save(); busy = false; cur = null; panel.innerHTML = ''; panel.className = ''; paint(); const g = $('gift' + i); g.classList.add('grow'); g.scrollIntoView({block: 'center'}); FX.twinkle(); A.burst(130, g); if (st.boxes.length === 3) later(() => { say(G.all); A.burst(200, el); A.chime(0, 4, 7, 12, 7, 12, 16, 19); }, 1300); }, A.calm ? 50 : 1300);
+      later(() => { st.boxes.push(i); A.save(); wall.hangGift(i); busy = false; cur = null; panel.innerHTML = ''; panel.className = ''; paint(); const g = $('gift' + i); g.classList.add('grow'); g.scrollIntoView({block: 'center'}); FX.twinkle(); A.burst(130, g); if (st.boxes.length === 3) later(() => { say(G.all); A.burst(200, el); A.chime(0, 4, 7, 12, 7, 12, 16, 19); }, 1300); }, A.calm ? 50 : 1300);
     };
     const pick = i => {
       const n = st.picks; busy = true; [FX.boing, FX.whoosh, FX.giggle][n](); later(FX.giggle, 700);
@@ -349,14 +360,14 @@ const bad = {
       <button class="main" id="snap">Take a photo</button><p class="end" id="badend">${e(C.bad.end)}</p></div>
     <div id="cover"><strong class="mast" aria-hidden="true">${e(C.herName.split(/\s+/)[0] || 'Queen')}</strong>${pic(C.bad.photo, 'You in the leather jacket')}<div class="lines">${C.bad.cover.map(t => `<span>${e(t)}</span>`).join('')}</div><i id="flash"></i></div></div>`,
   wire() {
-    const n = C.bad.lines.length, c = $('cover'), P = C.bad.pickup;
-    const tell = () => { const [l, s] = P[st.line % P.length]; $('line').textContent = l; $('score').textContent = s; };
-    const upd = () => { const ok = st.flash >= n; c.dataset.n = st.flash; c.classList.toggle('done', ok); $('flirt').hidden = !ok; $('snap').textContent = ok ? 'Say another one' : st.flash ? 'Again' : 'Take a photo'; $('badend').hidden = !ok; if (ok) tell(); if (st.flash) $('badsay').textContent = C.bad.lines[Math.min(st.flash, n) - 1]; };
+    const n = C.bad.lines.length, c = $('cover'), [L, R] = C.bad.pickup;
+    $('line').innerHTML = L.split(' ').map((w, i) => `<span style="--i:${i}">${e(w)}</span>`).join(' '); $('score').textContent = R; $('flirt').style.setProperty('--n', L.split(' ').length);
+    const upd = () => { const ok = st.flash >= n; c.dataset.n = st.flash; c.classList.toggle('done', ok); $('flirt').hidden = !ok; $('snap').hidden = ok; $('snap').textContent = st.flash ? 'Again' : 'Take a photo'; $('badend').hidden = !ok; if (st.flash) $('badsay').textContent = C.bad.lines[Math.min(st.flash, n) - 1]; };
     upd();
     $('snap').onclick = () => {
-      if (st.flash >= n) { st.line = (st.line + 1) % P.length; A.save(); tell(); again($('flirt'), 'say'); again(c, 'kick'); FX.wink(); later(FX.beat, 350); return puffAt(c, 'heart', 18, 220); }
+      if (st.flash >= n) return;
       again($('flash'), 'go'); again(c, 'kick'); FX.shutter(); st.flash++; A.save(); upd();
-      if (st.flash === n) later(() => { A.burst(120, c); FX.twinkle(); puffAt(c, 'heart', 26, 260); }, 500);
+      if (st.flash === n) later(() => { A.burst(120, c); FX.twinkle(); puffAt(c, 'heart', 26, 260); $('flirt').classList.add('say'); later(() => { FX.wink(); FX.beat(); puffAt(c, 'heart', 30, 320); again(c, 'kick'); }, 900 + L.split(' ').length * 190); }, 500);
     };
   },
 };
@@ -420,9 +431,14 @@ const heart = {
 /* ---------- 3 January: every photo on one string ---------- */
 const wall = {
   html: () => `${flutter(5)}<div class="wrap mid"><h2>${e(C.surprises.wall.title)}</h2><p>${e(C.wall.intro)}</p></div>
-    <div id="string">${C.wall.photos.map(([f, t], i) => `<figure style="--i:${i};--a:${[-3, 2, -1.5, 3, -2][i % 5]}deg"><i class="bulb"></i><i class="bulb b2"></i><div class="hang">${pic(f, t)}<figcaption>${e(t)}</figcaption></div></figure>`).join('')}</div>
+    <div id="string">${C.wall.photos.map(wall.fig).join('')}</div>
     <div class="wrap mid"><p class="end">${e(C.wall.end)}</p></div>`,
-  wire(el) { el.querySelectorAll('.hang').forEach(h => h.addEventListener('pointerenter', () => { again(h, 'swing'); })); },
+  fig: ([f, t], i) => `<figure style="--i:${i};--a:${[-3, 2, -1.5, 3, -2][i % 5]}deg"><i class="bulb"></i><i class="bulb b2"></i><div class="hang">${pic(f, t)}<figcaption>${e(t)}</figcaption></div></figure>`,
+  hangGift(i) {       // called when a riddle is solved, and for the ones solved before
+    const row = $('string'); if (!row || row.querySelector(`[data-gift="${i}"]`)) return;
+    row.insertAdjacentHTML('beforeend', wall.fig([C.gifts.boxes[i].photo, C.wall.gifts[i]], row.childElementCount)); row.lastElementChild.dataset.gift = i;
+  },
+  wire(el) { st.boxes.forEach(wall.hangGift); el.addEventListener('pointerover', ev => { const h = ev.target.closest('.hang'); if (h && !h.contains(ev.relatedTarget)) again(h, 'swing'); }); },
 };
 
 const CH = {year, met, tall, far, gifts, bad, eyes, heart, wall};

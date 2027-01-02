@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>A cake for you</title>
-<meta name="claude:search" content="A birthday countdown page where a cake is made over three nights: mix it, ice and decorate it, then hide a wish inside. At midnight on the birthday the candles can be lit and blown out to open a letter. Before that, a wrapped box with a small creature inside and four hidden secrets to find. Below the cake, a shelf of tulips in pots that bloom on their own dates opens nine surprises: a New Year sky with fireworks and wish lanterns, a game invitation whose decline button runs away, a height trial, a train to drag, three boxes locked with riddles, a magazine cover, a favourite photo, a heart drawn by joining stars and a string of photos. Illustrated night kitchen in cherry red and pink. Also a birthday surprise, advent-style countdown or interactive greeting card.">
+<meta name="claude:search" content="A birthday countdown page where a cake is made over three nights: mix it, ice and decorate it, then hide a wish inside. At midnight on the birthday the candles can be lit and blown out to get the wish back. Before that, a wrapped box with a small creature inside and four hidden secrets to find. Below the cake, a shelf of tulips in pots that bloom on their own dates opens nine surprises: a New Year sky with fireworks and wish lanterns, a game invitation whose decline button runs away, a height trial, a train to drag, three boxes locked with riddles, a magazine cover, a favourite photo, a heart drawn by joining stars and a string of photos. Illustrated night kitchen in cherry red and pink. Also a birthday surprise, advent-style countdown or interactive greeting card.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=DM+Sans:opsz,wght@9..40,400;9..40,600&display=swap">
@@ -15,7 +15,7 @@
 const CONFIG = {
   birthday: '2027-01-03',   // year-month-day. Unlocks at 12:00 AM on this date, on her phone's clock
   herName: 'Minnu Rani',    // the first word goes on the candles, one letter each. Empty = "my love"
-  yourName: 'Sotumon',      // signs the letter. Empty = "Yours, always"
+  yourName: 'Sotumon',      // your name in the game invitation and the height case
   candles: 5,               // only used when the first name is empty or longer than 7 letters
 
   // Before the first night: Crumb lives in the box, and four secrets are hidden in the picture.
@@ -70,19 +70,6 @@ const CONFIG = {
     'Happy New Year, Minnu. The first thing I am looking forward to in it is you, two days from now. The cake looks exactly how I hoped, because you did it, and now it has your name on it. One more night to go.',
     'Your wish is inside the cake now, and nobody else can read it, not even me. All that is left is midnight. Stay up for it if you can.',
   ],
-
-  // The birthday letter, one string per paragraph
-  letter: [
-    'Your name already says it. Rani. The queen. I did not choose that word for you, but I have never found a better one.',
-    'You made this cake, you know. You mixed it, you iced it, you hid a wish in it. All I did was wait for midnight, and I was happy to, because waiting for you has never felt like waiting.',
-    'I hope this year is kind to you. I hope it gives you the big things you are working for, and plenty of small ones you did not see coming. I hope you laugh so hard you have to sit down.',
-    'And on the days that are not like that, I hope you remember there is someone who thinks the world got better on the day you were born. That is me. I am the someone.',
-    'Happy birthday. I love you.',
-  ],
-
-  // Optional photos shown under the letter: [file, caption]. Put files next to this page.
-  // photos: [['photos/us.jpg', 'That day at the beach']],
-  photos: [],
 
   /* ---------- The surprises under the cake ----------
      Each one opens by itself. night: 1 = 1 January, 2 = 2 January, 3 = the birthday. hour: 0 to 23, her phone's time. */
@@ -177,29 +164,31 @@ const CONFIG = {
     ],
     all: 'You have to have all three, hehe.',
     rule: 'Each box is locked with a riddle. Tap a box, any order you like.',
+    hint: 'Use my one hint',
+    wrong: ['Not that. The box is laughing.', 'No. But you looked very cute thinking.', 'Hmm, no. Read the third line again.', 'Not yet. Crumb is biting those tiny nails.', 'Wrong, but I love the confidence.'],
     boxes: [    // answers: any of these opens it. near: [words, reply] for a close guess
       {
         photo: 'photos/gift1.webp', name: 'A ring',
-        riddle: ['I have no beginning and I have no end.', 'I carry a heart, but it never beats.', 'You have ten places to keep me,', 'and I only need one.'],
+        word: 'RING',        // the one hint shows one letter of this, never the first
+        riddle: ['I am a road with no start, no end and no traveller.', 'I hold a heart that has never once beaten.', 'Kings gave away kingdoms for me, and yet I am mostly a hole.', 'Ten could carry me. Only one is chosen.'],
         answers: ['ring', 'rings', 'anguthi', 'angoothi', 'anguthhi', 'अंगूठी', 'अँगूठी', 'আংটি'],
-        near: [[['earring', 'earrings', 'bracelet', 'bangle', 'necklace', 'chain', 'locket', 'jewellery', 'jewelry', 'diamond'], 'Very warm. But where do you have exactly ten places?'], [['circle', 'love', 'infinity'], 'The right shape, but you can wear this one.']],
-        hints: ['The ten places are on your hands.', 'It is round, it shines, and it goes on a finger.', 'Four letters. R, then I, then...'],
+        near: [[['earring', 'earrings', 'bracelet', 'bangle', 'necklace', 'chain', 'locket', 'jewellery', 'jewelry', 'diamond'], 'Very warm. But no.'], [['circle', 'love', 'infinity'], 'I like how you think. But no.']],
         words: 'A heart, so you always have mine with you. It adjusts, so I never had to ask your size and ruin the surprise.',
       },
       {
         photo: 'photos/gift2.webp', name: 'A tulip',
-        riddle: ['I bloom, but I never drink.', 'I was never in the ground, and I will never fade.', 'Say my name slowly', 'and you will hear my favourite part of your face, twice.'],
+        word: 'TULIP',
+        riddle: ['I opened, but nobody planted me, and I have never tasted rain.', 'The first half of my name sounds like a number.', 'The second half is what I stare at when you talk.', 'Winter will come for all my sisters. It will not find me.'],
         answers: ['tulip', 'toolip', 'twolips', 'two lips', 'ट्यूलिप', 'টিউলিপ'],
-        near: [[['flower', 'flowers', 'phool', 'ful', 'bouquet', 'फूल'], 'Yes, a flower. But which one? Say it slowly.'], [['rose', 'roses', 'lily', 'lotus', 'orchid', 'sunflower', 'lavender', 'gulab'], 'Right garden, wrong flower.'], [['lip', 'lips'], 'You heard it. Now which flower has them in its name?']],
-        hints: ['Look at the pots under the cake. What is growing in them?', 'Two of them. Two... lips.', 'Say "two lips" very fast.'],
+        near: [[['flower', 'flowers', 'phool', 'ful', 'bouquet', 'फूल'], 'Yes! But I am one of them, not all of them. Which one?'], [['rose', 'roses', 'lily', 'lotus', 'orchid', 'sunflower', 'lavender', 'gulab'], 'Right garden, wrong flower.'], [['lip', 'lips'], 'That is half of me. Where is the other half?']],
         words: 'Purple, handmade, and it never needs water. It will still be blooming on the days I cannot be there. And yes, two lips. I notice them every single time.',
       },
       {
         photo: 'photos/gift3.webp', name: 'A box of snacks',
-        riddle: ['We arrive as a crowd and vanish one by one,', 'mostly after midnight.', 'Crumb will not look at us. We are family.', 'You will promise to share us. You will be lying.'],
+        word: 'SNACKS',
+        riddle: ['Never breakfast, never lunch, never dinner,', 'yet we live in the gaps between all three.', 'We sleep in the dark, packed close, and the sound of our door is the last thing we hear.', 'The later the night, the fewer of us survive.'],
         answers: ['snack', 'snacks', 'cookie', 'cookies', 'biscuit', 'biscuits', 'brownie', 'brownies', 'chocolate', 'chocolates', 'nuts', 'almonds', 'dry fruits', 'open secret', 'hamper', 'namkeen', 'munchies'],
-        near: [[['food', 'sweets', 'sweet', 'cake', 'khana', 'mithai', 'candy', 'candies', 'chips'], 'So close that Crumb is sweating. What do you munch between meals?']],
-        hints: ['You can eat us.', 'We crunch. Think of what Crumb is made of.', 'Cookies, a brownie, nuts. What do you call all of us together?'],
+        near: [[['food', 'sweets', 'sweet', 'cake', 'khana', 'mithai', 'candy', 'candies', 'chips'], 'So close that Crumb is sweating.']],
         words: 'Cookies, a brownie, and nuts, for the late nights on call. I expect to hear the crunching.',
       },
     ],
@@ -213,25 +202,14 @@ const CONFIG = {
     cover: ['The jacket. The stare. The end of me.', 'Wanted for stealing one heart, last seen in West Bengal'],
     news: 'Breaking news: one heart stolen. Suspect wore a leather jacket. Witness is still blushing.',
     end: 'The softest girl I know, and she can also look like this. It is completely unfair.',
-    pickup: [   // [the line, how it went]
-      ['Are you from Jhansi? Because you conquered me without even picking up a sword.', 'Crumb stood up and clapped.'],
-      ['I am not short. I just fell for you.', 'Crumb fell off the chair.'],
-      ['Are you a five star? Because I would spend every wish I have on you.', 'Crumb is out of wishes too.'],
-      ['Is that jacket leather? Because my heart just went soft.', 'Crumb needs a minute.'],
-      ['Are you Wi-Fi? Because I feel the connection from a thousand kilometres away.', 'Full signal.'],
-      ['Excuse me, you dropped something. My jaw.', 'Crumb is helping to look for it.'],
-      ['If looks could kill, I would still ask you to look again.', 'Crumb called an ambulance.'],
-      ['Do you have a map? I went into your eyes and I cannot find the way out.', 'No rescue team has been sent. He likes it there.'],
-      ['Are you a train ticket? Because I would wait in line all night for you.', 'Confirmed. Window seat.'],
-      ['You do not need the jacket to be dangerous. You smile and I forget my own name.', 'Crumb had to remind him.'],
-    ],
+    pickup: ['History says the Queen of Jhansi made a whole empire tremble. You did it to me with one look.', 'Crumb stood up and saluted.'],   // the line, and how it went
   },
 
   eyes: {
     intro: 'This is my favourite photo of you. Ask me something normal while I look at it.',
     photo: 'photos/fav.webp',
     ask: [      // [her question, how the answer starts, where it ends up, where the photo looks]
-      ['What did you eat today?', 'Well, first I had some', 'your eyes.', 'eyes'],
+      ['What did you see special today?', 'Something beautiful. I think it was', 'your eyes.', 'eyes'],
       ['Okay. How was your day?', 'Good, good. I went to the', 'your lips.', 'lips'],
       ['Are you even listening?', 'No. Sorry.', 'I drowned a while ago.', 'all'],
     ],
@@ -244,7 +222,7 @@ const CONFIG = {
     end: 'It was always up there. It only needed you to join it.',
   },
 
-  // Every photo, hung on one string. [photo, words]
+  // Every photo, hung on one string. [photo, words]. The gifts join it only after their riddle is solved.
   wall: {
     intro: 'Every bit of us that I have, on one string. There is a lot of space left on it.',
     photos: [
@@ -258,10 +236,8 @@ const CONFIG = {
       ['photos/meet3.webp', 'My favourite view'],
       ['photos/fav.webp', 'My favourite photo'],
       ['photos/baddie.webp', 'My favourite trouble'],
-      ['photos/gift1.webp', 'For your hand'],
-      ['photos/gift2.webp', 'For your table'],
-      ['photos/gift3.webp', 'For midnight'],
     ],
+    gifts: ['For your hand', 'For your table', 'For midnight'],     // words under each gift, in the order of the boxes
     end: 'The next photo on this string is the one we take when I see you again.',
   },
 };
@@ -349,13 +325,8 @@ small{font-size:14px;display:block}
 .ticket strong{display:block;font:400 22px/1.2 Caprasimo,Georgia,serif;margin-bottom:6px}
 [hidden]{display:none!important}
 
-#letter{background:var(--paper);padding:clamp(48px,8vw,110px) max(5vw,20px)}
-#letter>div{max-width:640px;margin:auto;display:grid;gap:20px;font-size:19px;line-height:1.65}
-#letter>div+div{margin-top:20px}
-#letter h2{font-size:clamp(32px,5vw,48px)}
-#wishback{background:var(--butter);padding:22px 24px;border-radius:4px;margin-top:12px}
-#wishback p:last-child{font-size:22px;font-weight:600;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
-#photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:20px;max-width:1040px!important;margin-top:48px!important}
+.wishback{background:var(--butter);padding:18px 22px;border-radius:4px;width:100%}
+.wishback p:last-child{font-size:21px;font-weight:600;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
 figure{margin:0;background:#fff;padding:12px 12px 16px;box-shadow:0 3px 14px #4a0a1c2b;font-size:16px}
 figure img{width:100%;aspect-ratio:1;object-fit:cover;display:block;margin-bottom:10px}
 
@@ -413,7 +384,6 @@ figure img{width:100%;aspect-ratio:1;object-fit:cover;display:block;margin-botto
     <div id="step" aria-live="polite"></div>
   </section>
 </main>
-<section id="letter" hidden></section>
 <section id="surprises"></section>
 <div id="story"></div>
 <section id="nights">
@@ -597,7 +567,7 @@ function panel() {
       <small>It stays on this device only. Nobody else can read it.</small>
       <button class="main" id="seal" data-do="seal" ${S.draft.trim() ? '' : 'disabled'}>Seal it in the cake</button>`;
   } else if (phase === 3) {
-    h = S.blown ? `<h2>Your wish is on its way</h2><p>Look out of the window, the stars made you a crown. And there is a letter for you, just below.</p><div class="row"><button class="main" data-do="read">Read the letter</button><button class="plain" data-do="again">Light the candles again</button></div>`
+    h = S.blown ? `<h2>Your wish is on its way</h2><p>Look out of the window, the stars made you a crown.</p>${S.sealed && S.draft ? `<div class="wishback"><p>The wish you hid in the cake</p><p>${esc(S.draft)}</p></div>` : ''}${S.found.length === Object.keys(CONFIG.secrets).length ? `<div class="ticket"><strong>Your voucher</strong>${esc(CONFIG.voucher)}</div>` : ''}<div class="row"><button class="main" data-do="more">See your surprises</button><button class="plain" data-do="again">Light the candles again</button></div>`
       : lit ? `<h2>Make a wish</h2><p id="hint">Press and hold to blow. Do not let go until every candle is out.</p><button class="main" id="blow"><i></i><b>Hold to blow</b></button>`
       : `<h2>It is finally midnight</h2><p>The cake is ready and the lights are off. Turn your sound on first.</p><button class="main" data-do="light">Light the candles</button>`;
     if (!S.blown && !lit && now() - OPEN[3] > 36e5) h = h.replace('It is finally midnight', 'Today is all yours');
@@ -616,18 +586,10 @@ function list() {
   }).join('');
 }
 
-function letter() {
-  const show = phase === 3 && S.blown; $('letter').hidden = !show;
-  if (!show) return;
-  $('letter').innerHTML = `<div><h2>${CONFIG.herName.trim() ? 'Dear ' + esc(first) : 'My love'},</h2>${CONFIG.letter.map(p => `<p>${esc(p)}</p>`).join('')}<p><strong>${esc(CONFIG.yourName.trim() || 'Yours, always')}</strong></p>
-    ${S.sealed && S.draft ? `<div id="wishback"><p>The wish you hid in the cake</p><p>${esc(S.draft)}</p></div>` : ''}</div>
-    ${S.found.length === Object.keys(CONFIG.secrets).length ? `<div><div class="ticket"><strong>Your voucher</strong>${esc(CONFIG.voucher)}</div></div>` : ''}
-    ${CONFIG.photos.length ? `<div id="photos">${CONFIG.photos.map(([f, c]) => `<figure><img src="${esc(f)}" alt="${esc(c)}">${esc(c)}</figure>`).join('')}</div>` : ''}`;
-}
 const up = () => scrollTo({top: 0});   // so she sees the cake change on a phone
 function render(anim) {
   const f = document.activeElement?.id;
-  draw(anim); panel(); list(); letter();
+  draw(anim); panel(); list();
   if (f) $(f)?.focus({preventScroll: true});
 }
 
@@ -793,7 +755,7 @@ const act = {
   seal() { if (!S.draft.trim()) return; S.sealed = true; save(); render('seal'); up(); burst(60); },
   light() { lit = true; held = 0; render(); up(); song(); },
   again() { S.blown = false; act.light(); },
-  read() { $('letter').scrollIntoView(); },
+  more() { $('surprises').scrollIntoView(); },
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
