@@ -317,7 +317,7 @@ const gifts = {
     const hintbox = (i, neu) => {
       const at = st.hints[i], w = [...B[i].word], h = $('hintbox');
       if (at === undefined) { h.innerHTML = `<button class="plain" id="hintgo">${e(G.hint)}</button>`; $('hintgo').onclick = () => hint(i); return; }
-      h.innerHTML = `<div class="tiles${neu ? ' neu' : ''}" role="img" aria-label="${w.length} letters. Letter ${at + 1} is ${e(w[at])}">${w.map((l, j) => `<span style="--i:${j}" class="${j === at ? 'got' : ''}">${j === at ? `<b>${e(l)}</b>` : ''}</span>`).join('')}</div><p>${e(G.hinted)}</p>`;
+      h.innerHTML = `<div class="tiles${neu ? ' neu' : ''}" role="img" aria-label="One letter of it is ${e(w[at])}"><span class="got"><b>${e(w[at])}</b></span></div>`;      // only the letter: not its place, not how long the word is
     };
     const hint = i => {
       if (busy || st.hints[i] !== undefined) return;
