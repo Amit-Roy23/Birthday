@@ -321,7 +321,8 @@ const gifts = {
     };
     const hint = i => {
       if (busy || st.hints[i] !== undefined) return;
-      st.hints[i] = 1 + Math.floor(Math.random() * (B[i].word.length - 1)); A.save(); hintbox(i, true); FX.twinkle(); later(() => { const t = panel.querySelector('.tiles .got'); if (t) puffAt(t, 'star', 12, 90); }, 700);
+      const w = [...B[i].word], can = w.map((l, j) => j).filter(j => w[j] !== w[0]);      // never the first letter, even where it comes again
+      st.hints[i] = can[Math.floor(Math.random() * can.length)]; A.save(); hintbox(i, true); FX.twinkle(); later(() => { const t = panel.querySelector('.tiles .got'); if (t) puffAt(t, 'star', 12, 90); }, 700);
     };
     const guess = (i, t) => {
       if (busy || !tidy(t)) return;
